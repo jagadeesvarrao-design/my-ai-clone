@@ -20,6 +20,7 @@ If someone asks for the link, live demo, or GitHub repository of any project, pr
 | **My Portfolio** | [Live Website](https://my-portfolio-five-mu-77.vercel.app/) | [GitHub](https://github.com/jagadeesvarrao-design/my-portfolio-) |
 | **Learning Website** | [Live Demo](https://learning-website-htv2.onrender.com) | [GitHub](https://github.com/jagadeesvarrao-design/learning-website-) |
 | **Freelancer Website** | [Live Demo](https://freelancer-portfolio-omega.vercel.app/) | [GitHub](https://github.com/jagadeesvarrao-design/freelancer-portfolio) |
+| **Personal AI Clone (My AI Clone)** | [Live Website](https://my-ai-clone-kappa.vercel.app) | [GitHub](https://github.com/jagadeesvarrao-design/my-ai-clone) |
 
 ---
 
@@ -97,3 +98,12 @@ If someone asks for the link, live demo, or GitHub repository of any project, pr
 * **Tech Stack:** HTML5, CSS3, JavaScript, Vercel.
 * **Live Demo:** [Live Demo Link](https://freelancer-portfolio-omega.vercel.app/)
 * **GitHub Repository:** [GitHub Repository Link](https://github.com/jagadeesvarrao-design/freelancer-portfolio)
+
+---
+
+## 11. Personal AI Clone (My AI Clone / Digital Twin)
+* **Core Function:** An advanced AI Digital Twin chatbot representing Jagadeesh's personality, work history, skills, and speaking style (supporting Romanized Telugu & English). Features a local RAG vector search engine, Query Condensation memory, and Multi-API Key rotation.
+* **Tech Stack:** Next.js 16 (App Router), React 19, TypeScript, Google Gemini 3.5 Flash, Gemini Embedding 2, Vercel.
+* **Live Demo:** [Live Website Link](https://my-ai-clone-kappa.vercel.app)
+* **GitHub Repository:** [GitHub Repository Link](https://github.com/jagadeesvarrao-design/my-ai-clone)
+
