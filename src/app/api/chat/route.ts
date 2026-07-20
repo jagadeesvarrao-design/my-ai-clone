@@ -1,32 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { queryKnowledge } from '@/lib/rag';
+import { fetchWithKeyRotation } from '@/lib/apiKeyManager';
 import fs from 'fs';
 import path from 'path';
-
-// Helper function to retry fetches on transient network drops or rate limits
-async function fetchWithRetry(url: string, options: any, retries = 3, delay = 1000) {
-  for (let i = 0; i < retries; i++) {
-    try {
-      const response = await fetch(url, options);
-      if (response.ok) return response;
-
-      // Retry on transient rate limits (429) or remote server errors (5xx)
-      if (response.status === 429 || response.status >= 500) {
-        console.warn(`Transient API error ${response.status}. Retrying in ${delay}ms... (Attempt ${i + 1}/${retries})`);
-        await new Promise(res => setTimeout(res, delay));
-        delay *= 2;
-        continue;
-      }
-      return response;
-    } catch (err: any) {
-      if (i === retries - 1) throw err;
-      console.warn(`Network fetch failed: ${err.message}. Retrying in ${delay}ms... (Attempt ${i + 1}/${retries})`);
-      await new Promise(res => setTimeout(res, delay));
-      delay *= 2;
-    }
-  }
-  throw new Error("Failed to fetch after maximum retries");
-}
 
 export async function POST(req: NextRequest) {
   try {
@@ -66,10 +42,10 @@ ${userQuery}
 Write ONLY the rewritten standalone query. Do not add any headers, explanations, or quotes.
 `.trim();
 
-        const apiKey = process.env.GEMINI_API_KEY;
-        const condenseUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${apiKey}`;
+        const condenseUrlBuilder = (key: string) =>
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${key}`;
         
-        const condenseResponse = await fetchWithRetry(condenseUrl, {
+        const condenseResponse = await fetchWithKeyRotation(condenseUrlBuilder, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -79,7 +55,7 @@ Write ONLY the rewritten standalone query. Do not add any headers, explanations,
               maxOutputTokens: 256
             }
           })
-        });
+        }, 4, 1000);
 
         if (condenseResponse.ok) {
           const condenseData = await condenseResponse.json();
@@ -139,15 +115,11 @@ ${contextText || "No context found."}
       parts: [{ text: m.content }]
     }));
 
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      return NextResponse.json({ error: "GEMINI_API_KEY is not configured on the server." }, { status: 500 });
-    }
-
-        // 5. Send request to Gemini API with robust retries
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${apiKey}`;
+    // 5. Send request to Gemini API with key rotation
+    const chatUrlBuilder = (key: string) =>
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${key}`;
     
-    const response = await fetchWithRetry(url, {
+    const response = await fetchWithKeyRotation(chatUrlBuilder, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -162,7 +134,7 @@ ${contextText || "No context found."}
           maxOutputTokens: 4096
         }
       })
-    }, 5, 2500);
+    }, 6, 1500);
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));

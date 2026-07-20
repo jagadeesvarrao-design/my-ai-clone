@@ -13,52 +13,38 @@ export interface KnowledgeChunk {
 const KNOWLEDGE_DIR = path.join(process.cwd(), 'src/data/knowledge');
 const EMBEDDINGS_CACHE_FILE = path.join(process.cwd(), 'src/data/embeddings.json');
 
+import { fetchWithKeyRotation } from '@/lib/apiKeyManager';
+
 // Helper to fetch embedding vector from Google Gemini API
-export async function getEmbedding(text: string, retries = 5, delay = 2000): Promise<number[]> {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    throw new Error("GEMINI_API_KEY is not defined in your environment variables.");
+export async function getEmbedding(text: string, retries = 5, delay = 1000): Promise<number[]> {
+  const urlBuilder = (key: string) =>
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-2:embedContent?key=${key}`;
+
+  const response = await fetchWithKeyRotation(
+    urlBuilder,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'models/gemini-embedding-2',
+        content: {
+          parts: [{ text }]
+        }
+      })
+    },
+    retries,
+    delay
+  );
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(`Gemini Embedding API returned status ${response.status}: ${JSON.stringify(errorData)}`);
   }
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-2:embedContent?key=${apiKey}`;
-
-  for (let i = 0; i < retries; i++) {
-    try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: "models/gemini-embedding-2",
-          content: {
-            parts: [{ text }]
-          }
-        })
-      });
-
-      if (response.status === 429) {
-        console.warn(`Embedding API rate limited (429). Retrying in ${delay}ms... (Attempt ${i + 1}/${retries})`);
-        await new Promise(res => setTimeout(res, delay));
-        delay *= 2;
-        continue;
-      }
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(`Gemini Embedding API returned status ${response.status}: ${JSON.stringify(errorData)}`);
-      }
-
-      const result = await response.json();
-      return result.embedding.values;
-    } catch (err: any) {
-      if (i === retries - 1) throw err;
-      console.warn(`Embedding fetch failed: ${err.message}. Retrying in ${delay}ms... (Attempt ${i + 1}/${retries})`);
-      await new Promise(res => setTimeout(res, delay));
-      delay *= 2;
-    }
-  }
-  throw new Error("Failed to fetch embedding after maximum retries");
+  const result = await response.json();
+  return result.embedding.values;
 }
 
 // Function to split markdown text into semantic sections
