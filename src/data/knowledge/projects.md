@@ -21,6 +21,10 @@ If someone asks for the link, live demo, or GitHub repository of any project, pr
 | **Learning Website** | [Live Demo](https://learning-website-htv2.onrender.com) | [GitHub](https://github.com/jagadeesvarrao-design/learning-website-) |
 | **Freelancer Website** | [Live Demo](https://freelancer-portfolio-omega.vercel.app/) | [GitHub](https://github.com/jagadeesvarrao-design/freelancer-portfolio) |
 | **Personal AI Clone (My AI Clone)** | [Live Website](https://my-ai-clone-kappa.vercel.app) | [GitHub](https://github.com/jagadeesvarrao-design/my-ai-clone) |
+| **Aneevarp Solutions Backend** | [Live Demo](https://aneevarpsolutions.vercel.app) | [GitHub](https://github.com/jagadeesvarrao-design/aneevarpsolutions) |
+| **Converta (File Converter)** | [Live Demo](https://document-converter-two.vercel.app) | [GitHub](https://github.com/jagadeesvarrao-design/file-converter) |
+| **Passport Seva AI 2.0** | [Live Demo](https://hckerton-project.vercel.app) | [GitHub](https://github.com/jagadeesvarrao-design/hckerton-project) |
+| **OmniGraph Agent OS** | *(FastAPI + Next.js Local Studio)* | [GitHub](https://github.com/jagadeesvarrao-design/website-builder) |
 
 ---
 
@@ -106,4 +110,35 @@ If someone asks for the link, live demo, or GitHub repository of any project, pr
 * **Tech Stack:** Next.js 16 (App Router), React 19, TypeScript, Google Gemini 3.5 Flash, Gemini Embedding 2, Vercel.
 * **Live Demo:** [Live Website Link](https://my-ai-clone-kappa.vercel.app)
 * **GitHub Repository:** [GitHub Repository Link](https://github.com/jagadeesvarrao-design/my-ai-clone)
+
+---
+
+## 12. Aneevarp Solutions Backend
+* **Core Function:** Corporate API backend and holding platform governing software products (including ZenResume and AI Job Search Agent), featuring venture portfolio endpoints, press/newsroom APIs, careers hub, governance, and smart contact routing.
+* **Tech Stack:** Node.js, Express, TypeScript, Prisma, Jest, Vercel.
+* **Live Demo:** [Live Demo Link](https://aneevarpsolutions.vercel.app)
+* **GitHub Repository:** [GitHub Repository Link](https://github.com/jagadeesvarrao-design/aneevarpsolutions)
+
+---
+
+## 13. Converta (Document & File Converter)
+* **Core Function:** High-performance, in-browser WebAssembly (WASM) and serverless file conversion platform supporting images, video, audio, and documents with zero quality loss and Neo-Precision UI.
+* **Tech Stack:** Next.js 15, Tailwind CSS v4, WebAssembly, Framer Motion, Vercel.
+* **Live Demo:** [Live Demo Link](https://document-converter-two.vercel.app)
+* **GitHub Repository:** [GitHub Repository Link](https://github.com/jagadeesvarrao-design/file-converter)
+
+---
+
+## 14. Passport Seva AI 2.0 (Swaraj Heritage Digital)
+* **Core Function:** Civic-tech hackathon platform built for the *Build What Moves India* Hackathon (OpenAI × Varun Mayya) to streamline passport applications and prevent counter rejections using AI document validation.
+* **Tech Stack:** Python, FastAPI, OpenAI GPT-4o-mini, Vercel.
+* **Live Demo:** [Live Demo Link](https://hckerton-project.vercel.app)
+* **GitHub Repository:** [GitHub Repository Link](https://github.com/jagadeesvarrao-design/hckerton-project)
+
+---
+
+## 15. OmniGraph Agent OS
+* **Core Function:** Stateful Directed Acyclic Graph (DAG) multi-agent orchestrator and visual execution engine built for complex software generation pipelines and autonomous workflows.
+* **Tech Stack:** Python 3.12, FastAPI, Next.js 16 (App Router), React 19, Google Gemini 2.5 Flash.
+* **GitHub Repository:** [GitHub Repository Link](https://github.com/jagadeesvarrao-design/website-builder)
 

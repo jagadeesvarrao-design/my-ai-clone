@@ -6,8 +6,9 @@ WORKSPACE_ROOT = Path("C:/Users/DELL/OneDrive/Desktop/PROJECTS")
 KNOWLEDGE_DIR = WORKSPACE_ROOT / "personal-ai-clone/src/data/knowledge"
 
 EXCLUDE_DIRS = {
-    "node_modules", ".next", "venv", ".git", "env", "__pycache__", 
-    "dist", "build", ".idea", ".vscode", "personal-ai-clone"
+    "node_modules", ".next", "venv", ".venv", ".git", "env", "__pycache__",
+    "dist", "build", ".idea", ".vscode", ".vercel",
+    "personal-ai-clone", "tailored_resumes", "OpenMontage"
 }
 
 def scan_project_structure(dir_path: Path, max_depth=2, current_depth=0):
@@ -33,28 +34,73 @@ def scan_project_structure(dir_path: Path, max_depth=2, current_depth=0):
         pass
     return entries
 
+def is_generic_readme(content: str) -> bool:
+    """Detects boilerplate template READMEs (e.g., default Vite scaffold) so metadata fallback can enrich them."""
+    stripped = content.strip()
+    if not stripped:
+        return True
+    first_line = stripped.splitlines()[0].strip()
+    return first_line in {"# React + Vite", "# React + TypeScript + Vite"} and "This template provides a minimal setup" in stripped
+
 def get_readme_content(project_dir: Path):
-    """Finds and reads README file, returning its content."""
+    """Finds and reads README file, returning its content unless it is just a generic template."""
     for filename in ["README.md", "readme.md", "Readme.md", "README.txt", "readme.txt"]:
         readme_path = project_dir / filename
         if readme_path.exists() and readme_path.is_file():
             try:
                 with open(readme_path, "r", encoding="utf-8", errors="ignore") as f:
-                    return f.read()
+                    content = f.read()
+                if is_generic_readme(content):
+                    return None
+                return content
             except Exception as e:
                 return f"*Error reading README file: {str(e)}*"
     return None
 
 def find_main_file_summary(project_dir: Path):
-    """Finds and scans the main code file of a project to understand its function if README is missing."""
-    main_files = ["main.py", "app.py", "index.js", "page.tsx", "index.html", "solve.py"]
+    """Extracts metadata from index.html, package.json, requirements.txt, and entry files when README is missing."""
+    summary_parts = []
+
+    index_html = project_dir / "index.html"
+    if index_html.exists() and index_html.is_file():
+        try:
+            html_text = index_html.read_text(encoding="utf-8", errors="ignore")
+            title_match = re.search(r"<title>(.*?)</title>", html_text, re.I | re.S)
+            desc_match = re.search(r'<meta[^>]+name=["\']description["\'][^>]+content=["\'](.*?)["\']', html_text, re.I | re.S)
+            if title_match:
+                summary_parts.append(f"* **App Title:** {title_match.group(1).strip()}")
+            if desc_match:
+                summary_parts.append(f"* **Description:** {desc_match.group(1).strip()}")
+        except Exception:
+            pass
+
+    package_json = project_dir / "package.json"
+    if package_json.exists() and package_json.is_file():
+        try:
+            import json
+            pkg = json.loads(package_json.read_text(encoding="utf-8", errors="ignore"))
+            deps = list((pkg.get("dependencies") or {}).keys())
+            if deps:
+                summary_parts.append(f"* **Key Dependencies:** {', '.join(deps[:15])}")
+        except Exception:
+            pass
+
+    req_txt = project_dir / "requirements.txt"
+    if req_txt.exists() and req_txt.is_file():
+        try:
+            reqs = [line.strip() for line in req_txt.read_text(encoding="utf-8", errors="ignore").splitlines() if line.strip() and not line.strip().startswith("#")]
+            if reqs:
+                summary_parts.append(f"* **Python Dependencies:** {', '.join(reqs[:15])}")
+        except Exception:
+            pass
+
+    main_files = ["main.py", "app.py", "index.js", "page.tsx", "src/App.tsx", "src/App.jsx", "index.html", "solve.py"]
     for filename in main_files:
         filepath = project_dir / filename
         if filepath.exists() and filepath.is_file():
             try:
                 with open(filepath, "r", encoding="utf-8", errors="ignore") as f:
-                    content = f.read(1500) # read first 1500 characters
-                    # Try to extract leading comments
+                    content = f.read(1500)
                     comments = []
                     lines = content.splitlines()
                     for line in lines:
@@ -66,10 +112,15 @@ def find_main_file_summary(project_dir: Path):
                         elif len(comments) > 15:
                             break
                     if comments:
-                        return "\n".join(comments)
-                    return f"No documentation found. Main entry file `{filename}` detected with codebase starting as:\n```\n{content[:500]}\n```"
+                        summary_parts.append("\n".join(comments))
+                    else:
+                        summary_parts.append(f"Main entry file `{filename}` detected:\n```\n{content[:500]}\n```")
+                    break
             except Exception:
                 pass
+
+    if summary_parts:
+        return "\n".join(summary_parts)
     return "No documentation or README file found for this project."
 
 def main():

@@ -1,7 +1,7 @@
 # Project Deep Dive: Personal AI Clone (My AI Clone / Digital Twin)
 
 ## Overview
-**Personal AI Clone (My AI Clone)** is an advanced, production-grade AI Digital Twin chatbot engineered by **Peddada Jagadeeswara Rao (Jagadeesh)**. The application acts as a digital twin of Jagadeesh, trained to speak in his exact conversational voice (supporting both Romanized Telugu / Tanglish and professional English), and capable of answering deep questions about his education, technical skills, resume, and 24 local projects.
+**Personal AI Clone (My AI Clone)** is an advanced, production-grade AI Digital Twin chatbot engineered by **Peddada Jagadeeswara Rao (Jagadeesh)**. The application acts as a digital twin of Jagadeesh, trained to speak in his exact conversational voice (supporting both Romanized Telugu / Tanglish and professional English), and capable of answering deep questions about his education, technical skills, resume, and 25 local projects.
 
 ---
 

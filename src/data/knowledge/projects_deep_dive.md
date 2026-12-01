@@ -150,230 +150,320 @@ This project is [MIT](https://choosealicense.com/licenses/mit/) licensed.
 - 📂 templates/
     - 📄 index.html
 - 📄 test.py
+- 📄 test_inbound.py
 ```
 
 ### Project Documentation (README):
-# 🚀 AI Sales Operations Agent
+# 🏢 Aneevarp Solutions — Central Inbound Operations & Lead Hub
 
-![Python](https://img.shields.io/badge/Python-3.14-blue?logo=python)
-![Flask](https://img.shields.io/badge/Flask-3.1.3-lightgrey?logo=flask)
-![Gemini](https://img.shields.io/badge/Gemini-2.5_Flash-orange?logo=google)
-![HubSpot](https://img.shields.io/badge/HubSpot-CRM-ff7a59?logo=hubspot)
+![Parent Enterprise](https://img.shields.io/badge/Enterprise-Aneevarp_Solutions-blue?style=flat-square)
+![MSME Registration](https://img.shields.io/badge/MSME-UDYAM--AP--10--0144446-purple?style=flat-square)
+![Flagship 1](https://img.shields.io/badge/Product-ZenResume-emerald?style=flat-square&logo=googlechrome)
+![Flagship 2](https://img.shields.io/badge/Product-ZenScout_AI-indigo?style=flat-square)
+![AI Model](https://img.shields.io/badge/Engine-Gemini_2.5_Flash-orange?style=flat-square)
+![CRM](https://img.shields.io/badge/CRM-HubSpot-ff7a59?style=flat-square)
 
-An enterprise-grade, autonomous inbound lead processing engine. This system intercepts inbound leads (via web forms or webhooks), performs real-time web scraping, validates user identity to prevent fraud, and uses **Google Gemini 2.5 Flash** to score the lead and draft hyper-personalized outreach emails. Qualified leads are automatically pushed to **HubSpot CRM**, and high-value targets instantly trigger **Twilio WhatsApp** and **Gmail** alerts.
+An enterprise-grade, multi-product inbound operations and intelligence engine tailored for **Aneevarp Solutions** (MSME: `UDYAM-AP-10-0144446`), the software parent enterprise operating:
+1. 📄 **ZenResume** ([zenresume.online](https://www.zenresume.online)) — Free ATS Resume Builder & Career Hub
+2. 🤖 **ZenScout AI** ([ai-job-search-agent-chi.vercel.app](https://ai-job-search-agent-chi.vercel.app)) — Autonomous AI Job Search & Matching Agent
+
+Whenever users, colleges, or companies submit feedback, support tickets, partnership requests, or B2B enterprise leads on ZenResume or ZenScout AI, this central hub ingests the payload, categorizes it with Gemini 2.5 Flash, updates HubSpot CRM, alerts the founder via Twilio WhatsApp, notifies central operations via email, and dispatches a branded customer autoresponder.
 
 ---
 
-## 🏗️ System Architecture
-
-The following diagram illustrates the data flow from lead ingestion to CRM synchronization and alerting.
+## 🏗️ Multi-Product Inbound Architecture
 
 ```mermaid
 graph TD
-    User([End User]) -->|Submits Web Form| Flask[Flask App]
-    ThirdParty([Zapier / Webflow]) -->|POST JSON| Webhook["/api/webhook"]
-    Webhook --> Engine[Processing Engine]
-    Flask --> Engine
+    ZenResume([📄 ZenResume Frontend]) -->|POST /api/inbound-lead| Hub[Aneevarp Central Hub]
+    ZenScout([🤖 ZenScout AI Frontend]) -->|POST /api/inbound-lead| Hub
+    ThirdParty([External Webhooks / Form]) -->|POST /api/webhook| Hub
     
-    Engine --> Scraper[Web Scraper]
-    Scraper -->|Extracts Company Data| Engine
+    Hub --> Engine[AI Intelligence & Scoring Engine]
+    Engine --> AI[Google Gemini 2.5 Flash]
+    AI -->|Categorization, Priority, Summary & Draft| Hub
     
-    Engine --> AI[Gemini 2.5 AI]
-    AI -->|Validates Identity, Scores Lead, Drafts Email| Engine
+    Hub --> CRM[HubSpot CRM API]
+    CRM -->|Upsert Contact & Attach Detailed Note| DB[(HubSpot Contacts)]
     
-    Engine -->|If Fake Identity| Reject[Block Request & Return 400]
-    Engine -->|If Valid Lead| CRM[HubSpot API]
-    
-    CRM -->|Upserts Contact & Note| DB[(HubSpot CRM)]
-    
-    Engine -->|If Score >= 70| Alerts{High-Value Trigger}
-    Alerts -->|Yes| Email[Gmail Auto-responder]
-    Alerts -->|Yes| WhatsApp[Twilio Notification]
+    Hub --> WhatsApp[Twilio WhatsApp Notification]
+    Hub --> TeamEmail[Operations Email: aneevarpsolutions@gmail.com]
+    Hub --> Autoresponder[Branded Customer Autoresponder]
 ```
 
 ---
 
-## ✨ Core Features
+## 🎯 Intelligent Categorization Engine
 
-- **Multi-Channel Ingestion:** Accepts leads via a beautiful frontend UI or headlessly via REST API webhooks.
-- **Intelligent Web Scraping:** Automatically visits the lead's company website to extract their core business offerings.
-- **AI Identity Verification:** Cross-references the lead's claimed role and name against their website's leadership team to automatically block impersonators.
-- **Automated Lead Scoring:** Uses a strict 100-point B2B rubric to categorize leads into Hot, Warm, or Cold based on company size, role, and budget urgency.
-- **Hyper-Personalization:** Gemini drafts a unique introductory email referencing specific data extracted from the company's website.
-- **HubSpot Integration:** Creates or updates contacts seamlessly, preventing duplicates via 409 Conflict handling, and logs the AI analysis as a CRM Note.
+Incoming tickets are classified into one of 5 enterprise categories:
 
----
-
-## 🕵️ AI Anti-Fraud Workflow
-
-To maintain CRM data integrity, the system employs a multi-stage identity verification process before any database mutation occurs.
-
-```mermaid
-flowchart TD
-    Start[Lead Submitted] --> EmailCheck{Is Email B2B?}
-    
-    EmailCheck -->|Yes| Valid[Valid B2B Lead]
-    EmailCheck -->|No Public Email| RoleCheck{Is Claimed Role C-Level?}
-    
-    RoleCheck -->|No| Reject1[Reject: Request Official Email]
-    RoleCheck -->|Yes| Scrape[Scrape Provided Website]
-    
-    Scrape --> Match{Does Name Match Leadership?}
-    Match -->|Yes or Not Listed| Valid
-    Match -->|No| Reject2[Reject: Identity Fraud Detected]
-    
-    Valid --> Proceed[Proceed to Lead Scoring]
-```
-
----
-
-## ⚙️ Installation & Setup
-
-### Prerequisites
-- Python 3.10+
-- Google Gemini API Key
-- HubSpot Private App Token (with `crm.objects.contacts.write` and `crm.objects.notes.write` scopes)
-- Twilio Account SID & Auth Token
-- Gmail App Password
-
-### 1. Clone the Repository
-```bash
-git clone https://github.com/your-org/ai-sales-agent.git
-cd ai-sales-agent
-```
-
-### 2. Install Dependencies
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-### 3. Environment Configuration
-Create a `.env` file in the root directory and populate it with your credentials:
-```env
-GEMINI_API_KEY=your_gemini_key
-HUBSPOT_ACCESS_TOKEN=pat-na1-...
-TWILIO_ACCOUNT_SID=your_twilio_sid
-TWILIO_AUTH_TOKEN=your_twilio_token
-TWILIO_PHONE_NUMBER=whatsapp:+14155238886
-YOUR_WHATSAPP_NUMBER=whatsapp:+1234567890
-GMAIL_USER=your_email@gmail.com
-GMAIL_APP_PASSWORD=your_app_password
-```
-
-### 4. Run the Application
-```bash
-python app.py
-```
-The application will start on `http://127.0.0.1:5000`.
+| Category | Description | Target Flow |
+| :--- | :--- | :--- |
+| **`B2B Enterprise Lead`** | Corporate licensing, HR Tech integration, recruitment platform tie-ups | High priority score, logged to CRM as qualified lead, instant founder alert. |
+| **`University Placement Partnership`** | Colleges, TPOs, university placement cells wanting student bulk licenses | High priority score, CRM lead record created, partnership draft prepared. |
+| **`Feature Suggestion`** | User feedback, product ideas, UI/UX recommendations | Routed to product roadmap backlog, auto-thanked. |
+| **`Customer Support`** | Account questions, resume parsing help, job search assistance | Empathetic resolution draft generated and sent to user. |
+| **`Bug Report`** | Error logs, broken buttons, UI glitches, 403/500 errors | Flagged as urgent/high priority, technical note created in CRM. |
 
 ---
 
 ## 🌐 API Reference
 
-### `POST /api/webhook`
+### `POST /api/inbound-lead` (CORS Enabled)
 
-Ingest a lead programmatically from any third-party service.
+Integrate this endpoint directly from your React, Next.js, or HTML frontends.
 
-**Request Body (JSON):**
+**Request Payload:**
 ```json
 {
-  "name": "Jane Doe",
-  "email": "jane@enterprise.com",
-  "company": "Enterprise Corp",
-  "role": "VP of Engineering",
-  "company_size": "500+",
-  "website_url": "https://enterprise.com",
-  "message": "We are looking to upgrade our infrastructure in Q3."
+  "product": "ZenResume",
+  "name": "Dr. Rajesh Kumar",
+  "email": "placements@university.edu.in",
+  "phone": "+91 9876543210",
+  "type": "partnership",
+  "company": "Andhra University",
+  "role": "Placement Director",
+  "rating": 5,
+  "message": "We want to partner with ZenResume for 2,000 engineering students in our 2026 placement drive."
 }
 ```
 
-**Success Response (200 OK):**
+**Response (200 OK):**
 ```json
 {
-  "success": true,
-  "lead_score": 90,
-  "status": "Processed"
-}
-```
-
-**Fraud Rejection Response (400 Bad Request):**
-```json
-{
-  "status": "error",
-  "message": "Please use your official company email ID."
+  "status": "success",
+  "product": "ZenResume",
+  "category": "University Placement Partnership",
+  "priority": "High",
+  "score": 95,
+  "summary": "University Placement Director reaching out to onboard 2,000 students onto ZenResume for 2026 drive.",
+  "crm_synced": true,
+  "autoresponder_sent": true,
+  "email_draft": "Dear Dr. Rajesh Kumar, thank you for reaching out to ZenResume..."
 }
 ```
 
 ---
 
-## ☁️ Deployment (Heroku / Render)
+## 🚀 Live Integration Snippet (Client-Side JS)
 
-This application is fully container-ready and configured for PaaS deployment. 
+```javascript
+async function submitInboundTicket(formData) {
+  const response = await fetch("https://your-crm-hub.onrender.com/api/inbound-lead", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      product: "ZenScout AI",
+      name: formData.name,
+      email: formData.email,
+      phone: formData.phone,
+      type: "support",
+      rating: 5,
+      message: formData.message
+    })
+  });
+  return await response.json();
+}
+```
 
-1. Connect your repository to your PaaS provider.
-2. The platform will automatically detect the `Procfile` and use `gunicorn` to serve the application.
-3. Add your `.env` variables to the provider's Environment settings.
-4. Deploy!
+---
 
-*(Note: The `app.py` is configured to dynamically bind to `$PORT` via `0.0.0.0` as required by cloud environments).*
+## ⚙️ Environment Variables (`.env`)
+
+```env
+# Google Gemini Intelligence
+GEMINI_API_KEY=your_gemini_api_key
+
+# HubSpot CRM API
+HUBSPOT_ACCESS_TOKEN=pat-na2-...
+
+# Email Notifications & Autoresponder
+SENDER_EMAIL=your_email@gmail.com
+SENDER_APP_PASSWORD=your_gmail_app_password
+CRM_TEAM_EMAIL=aneevarpsolutions@gmail.com
+
+# Twilio WhatsApp Alerts
+TWILIO_ACCOUNT_SID=your_twilio_sid
+TWILIO_AUTH_TOKEN=your_twilio_token
+TWILIO_WHATSAPP_NUMBER=+14155238886
+CRM_HEAD_WHATSAPP_NUMBER=+918790906267
+```
+
+---
+
+## ☁️ Deployment
+
+Configured with `gunicorn app:app --timeout 120` in `Procfile` and full CORS support for instant deployment on **Render**, **Heroku**, or **AWS**.
 
 ---
 
 
-## Project: AI_Code_Reviewer
-* **Local Path:** `C:\Users\DELL\OneDrive\Desktop\PROJECTS\AI_Code_Reviewer`
-
-### Codebase Summary (Auto-Generated):
-No documentation or README file found for this project.
-
----
-
-
-## Project: analytics-insight-extension
-* **Local Path:** `C:\Users\DELL\OneDrive\Desktop\PROJECTS\analytics-insight-extension`
+## Project: aneevarp-solutions-backend
+* **Local Path:** `C:\Users\DELL\OneDrive\Desktop\PROJECTS\aneevarp-solutions-backend`
 
 ### Codebase Directory Structure:
 ```
-- 📂 .vercel/
-    - 📄 project.json
-- 📄 background.js
-- 📄 chart.min.js
-- 📄 content.js
+- 📂 api/
+    - 📄 index.ts
+- 📄 jest.config.js
+- 📄 package-lock.json
+- 📄 package.json
+- 📂 prisma/
+- 📂 public/
+    - 📂 images/
+    - 📄 index.html
+- 📄 README.md
+- 📂 src/
+    - 📄 app.ts
+    - 📂 config/
+    - 📂 database/
+    - 📂 middleware/
+    - 📂 modules/
+    - 📄 server.ts
+    - 📂 swagger/
+- 📂 tests/
+    - 📄 integration.test.ts
+    - 📄 security.test.ts
+- 📄 tsconfig.json
+- 📄 vercel.json
+```
+
+### Project Documentation (README):
+# 🏛️ Aneevarp Solutions — Parent Holding Company Corporate API Backend
+
+Official backend platform and API engine for **Aneevarp Solutions**, a modern technology parent holding company governing software products including **ZenResume** (`zenresume.online`), **AI Job Search Agent** (`ai-job-search-agent-chi.vercel.app`), and future incubated ventures.
+
+---
+
+## 🌟 Key Features & Corporate Modules
+
+- 🚀 **Venture Portfolio Engine (`/api/v1/ventures`)**: Showcases subsidiary products, stage (LIVE, BETA, INCUBATING), tech stack, metrics, and website links.
+- 📰 **Corporate Newsroom & Press API (`/api/v1/press`)**: Handles official press releases, product announcements, media kits, and brand asset access.
+- 💼 **Unified Careers Hub (`/api/v1/careers`)**: Aggregates job postings across parent HQ and portfolio companies with instant job application intake.
+- 🏛️ **Governance & IR (`/api/v1/governance`)**: Presents corporate vision, mission, executive team profiles, and legal policies (Privacy, AI Ethics, Terms, ESG).
+- 📩 **Smart Contact Router (`/api/v1/contact`)**: Multi-channel routing for enterprise partnerships, licensing, press, and investor relations inquiries.
+- 📊 **Ecosystem Telemetry API (`/api/v1/metrics`)**: Real-time dynamic aggregator reporting live usage stats (resumes created, jobs indexed, active users).
+- 📚 **Interactive Swagger UI (`/docs`)**: Interactive OpenAPI 3.0 specification for rapid frontend and client integration.
+
+---
+
+## 🏗️ Architecture & Tech Stack
+
+- **Runtime**: Node.js & TypeScript
+- **Framework**: Express.js
+- **Database & ORM**: Prisma ORM with SQLite (Production-ready for PostgreSQL migration)
+- **Validation**: Zod schema validation
+- **Documentation**: Swagger UI & `swagger-jsdoc`
+- **Testing**: Jest & Supertest
+
+---
+
+## ⚡ Quickstart Guide
+
+### 1. Install Dependencies
+```bash
+npm install
+```
+
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env`:
+```bash
+PORT=4000
+NODE_ENV=development
+DATABASE_URL="file:./dev.db"
+CORS_ORIGIN="*"
+```
+
+### 3. Initialize Database & Seed Corporate Data
+```bash
+# Push Prisma schema to SQLite database
+npm run db:push
+
+# Populate initial ventures, press releases, team, careers & metrics
+npm run db:seed
+```
+
+### 4. Run Development Server
+```bash
+npm run dev
+```
+
+Server will start on `http://localhost:4000`:
+- **API Documentation**: [`http://localhost:4000/docs`](http://localhost:4000/docs)
+- **Health Check**: [`http://localhost:4000/health`](http://localhost:4000/health)
+
+---
+
+## 🧪 Running Tests
+
+```bash
+npm test
+```
+
+---
+
+## 🔗 Frontends & Subdomain Integration Guide
+
+To connect parent website frontends or child product dashboards (ZenResume, AI Job Search Agent) to this backend:
+
+### 1. Reporting Live Stats from Products to Parent Corporate Telemetry
+Child applications can post live metrics using `POST /api/v1/metrics/sync`:
+```json
+{
+  "ventureSlug": "zenresume",
+  "metricKey": "resumes_generated",
+  "metricValue": 135000,
+  "metricLabel": "Resumes & Documents Built",
+  "unit": "documents"
+}
+```
+
+### 2. Displaying Universal Jobs Board
+Fetch all active job openings across the parent ecosystem via `GET /api/v1/careers`.
+
+### 3. Displaying Corporate Press Releases
+Fetch newsroom announcements via `GET /api/v1/press`.
+
+---
+
+## 🚀 Production Deployment
+
+### Deploying to Render / Railway / DigitalOcean
+1. Set `DATABASE_URL` to a PostgreSQL instance connection string (e.g. Supabase / Neon / Render Postgres).
+2. Change `provider = "sqlite"` to `provider = "postgresql"` in `prisma/schema.prisma`.
+3. Run `npm run build` and `npm start`.
+
+---
+
+© 2026 **Aneevarp Solutions**. All rights reserved.
+
+---
+
+
+## Project: aspect-change
+* **Local Path:** `C:\Users\DELL\OneDrive\Desktop\PROJECTS\aspect-change`
+
+### Codebase Directory Structure:
+```
 - 📄 index.html
-- 📄 manifest.json
-- 📄 popup.css
-- 📄 popup.html
-- 📄 popup.js
-- 📄 test_data.html
+- 📄 package-lock.json
+- 📄 package.json
+- 📄 postcss.config.js
+- 📂 src/
+    - 📂 components/
+    - 📄 index.css
+    - 📂 types/
+    - 📂 utils/
+- 📄 tailwind.config.js
+- 📄 vite.config.js
 ```
 
 ### Codebase Summary (Auto-Generated):
-No documentation found. Main entry file `index.html` detected with codebase starting as:
-```
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sales & Analytics Dashboard (Demo Page)</title>
-  <style>
-    :root {
-      --bg: #090d16;
-      --card-bg: #111827;
-      --border: #1f2937;
-      --text: #f3f4f6;
-      --text-muted: #9ca3af;
-      --primary: #3b82f6;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-    }
-    body {
-      background-color: var(--bg);
-    
-```
+* **App Title:** Aspect Change - Ultra-HD Aspect Ratio & Resolution Studio
+* **Description:** AI Aspect Ratio Analyzer, Converter & Ultra-HD Resizer with live framing and device guides.
+* **Key Dependencies:** canvas-confetti, clsx, file-saver, jszip, lucide-react, pica, react, react-dom, tailwind-merge
+// Image & Detection State
+// Aspect Ratio & Mode State
 
 ---
 
@@ -383,10 +473,6 @@ No documentation found. Main entry file `index.html` detected with codebase star
 
 ### Codebase Directory Structure:
 ```
-- 📂 .venv/
-    - 📂 Include/
-    - 📂 Lib/
-    - 📂 Scripts/
 - 📂 app/
     - 📄 models.py
     - 📄 routes.py
@@ -398,7 +484,197 @@ No documentation found. Main entry file `index.html` detected with codebase star
 ```
 
 ### Codebase Summary (Auto-Generated):
-No documentation or README file found for this project.
+* **Python Dependencies:** Flask==2.3.3, Flask-SQLAlchemy==3.1.1, SQLAlchemy==2.0.25
+
+---
+
+
+## Project: delivery_app
+* **Local Path:** `C:\Users\DELL\OneDrive\Desktop\PROJECTS\delivery_app`
+
+### Codebase Directory Structure:
+```
+- 📄 app.py
+- 📂 data/
+    - 📄 submissions.json
+- 📄 index.html
+- 📂 static/
+    - 📄 app.js
+    - 📄 styles.css
+```
+
+### Codebase Summary (Auto-Generated):
+* **App Title:** Snitch Inventory Tracking
+* **Python Dependencies:** Flask==3.0.0, pandas==2.1.3, openpyxl==3.1.2, Flask-Cors==4.0.0, gunicorn==21.2.0, werkzeug==3.0.1, pymongo==4.6.1, dnspython==2.5.0
+Main entry file `app.py` detected:
+```
+import os
+import json
+import pandas as pd
+import numpy as np
+from flask import Flask, request, jsonify, send_file, render_template
+from flask_cors import CORS
+from functools import wraps
+from pymongo import MongoClient
+
+app = Flask(__name__, static_folder='static', template_folder='.')
+CORS(app)
+
+MONGO_URI = os.environ.get('MONGO_URI', 'mongodb://localhost:27017/')
+client = MongoClient(MONGO_URI)
+db = client.get_default_database(default='offtake_db')
+master_col = db.master_data
+submissions_col =
+```
+
+---
+
+
+## Project: document-converter
+* **Local Path:** `C:\Users\DELL\OneDrive\Desktop\PROJECTS\document-converter`
+
+### Codebase Directory Structure:
+```
+- 📄 AGENTS.md
+- 📄 CLAUDE.md
+- 📄 converta.html
+- 📄 converta_documentation.md
+- 📄 neo.html
+- 📄 package-lock.json
+- 📄 package.json
+- 📂 public/
+    - 📄 converta_documentation.md
+- 📄 README.md
+- 📂 src/
+    - 📂 app/
+    - 📂 components/
+- 📄 tsconfig.json
+```
+
+### Project Documentation (README):
+# ⚡ Converta — The Future of File Precision
+
+Converta is an ultra-modern, high-performance, in-browser and server-less file conversion platform. Built using Next.js 15, Tailwind CSS v4, and WebAssembly, Converta offers lightning-fast, high-precision format conversions with zero quality loss and absolute privacy.
+
+Designed with a premium **Neo-Precision** aesthetic, the application features an elegant glassmorphism dark theme, cyber-lime glowing accents, and a smooth, interactive dashboard interface.
+
+---
+
+## ✨ Features
+
+- **⚡ WASM-Accelerated local conversions:** Convert smaller media files directly in your browser using client-side WebAssembly, ensuring 100% data privacy.
+- **🛡️ Secure Cloud Processing:** Larger files are routed through private, secure APIs for maximum speed and scale.
+- **🎨 Neo-Precision UI:** A cutting-edge dark theme with glassmorphic cards, custom cyber-lime glowing states, dynamic animations via Framer Motion, and high-fidelity typography.
+- **📁 Multi-Format Support:**
+  - **Images:** PNG, JPG, WEBP, TIFF, etc.
+  - **Video:** MP4, WEBM, MKV, etc.
+  - **Audio:** WAV, FLAC, AAC, MP3, etc.
+  - **Documents:** PDF, TXT, DOCX, MD, etc.
+- **📊 Real-time Conversion Tracker:** Interactive sidebar showing recent activity, progress bars, and status updates (Pending, Active, Completed).
+- **🖱️ Smooth UI UX Flow:** Dynamic action cards designed to smoothly scroll and navigate the user to the interactive drag-and-drop zone.
+
+---
+
+## 🛠️ Tech Stack
+
+- **Framework:** [Next.js](https://nextjs.org/) (App Router, Turbopack)
+- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
+- **Animation:** [Framer Motion](https://www.framer.com/motion/)
+- **Media Engine:** [FFmpeg WASM](https://ffmpegwasm.netlify.app/)
+- **Icons:** Material Symbols
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js (v18.x or higher)
+- npm, yarn, or pnpm
+
+### Installation
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/jagadeesvarrao-design/file-converter.git
+   cd file-converter
+   ```
+
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+3. Run the development server:
+   ```bash
+   npm run dev
+   ```
+
+4. Open your browser and navigate to `http://localhost:3000` (or `http://localhost:3001` if port 3000 is occupied).
+
+---
+
+## 🏗️ Project Structure
+
+```
+├── public/                 # Static assets
+└── src/
+    ├── app/
+    │   ├── api/            # Serverless conversion API endpoints
+    │   ├── dashboard/      # Conversion dashboard application
+    │   ├── globals.css     # Global styles & Neo-Precision Tailwind variables
+    │   ├── layout.tsx      # App-wide layout with font loading
+    │   └── page.tsx        # High-fidelity landing page
+    └── components/         # Reusable dashboard UI components
+```
+
+---
+
+## 🌐 Deployment to Vercel
+
+To deploy your own instance of Converta:
+
+1. Install the Vercel CLI:
+   ```bash
+   npm install -g vercel
+   ```
+2. Log in and deploy:
+   ```bash
+   vercel
+   ```
+3. Follow the CLI wizard to link the repository and complete your deployment.
+
+---
+
+
+## Project: fontivo
+* **Local Path:** `C:\Users\DELL\OneDrive\Desktop\PROJECTS\fontivo`
+
+### Codebase Directory Structure:
+```
+- 📄 .oxlintrc.json
+- 📄 index.html
+- 📄 package-lock.json
+- 📄 package.json
+- 📄 postcss.config.js
+- 📂 public/
+- 📄 README.md
+- 📂 src/
+    - 📄 App.css
+    - 📂 assets/
+    - 📂 components/
+    - 📂 data/
+    - 📄 index.css
+    - 📂 utils/
+- 📄 tailwind.config.js
+- 📄 vite.config.js
+```
+
+### Codebase Summary (Auto-Generated):
+* **App Title:** Fontivo — Bespoke Free Fonts &amp; Transparent PNG Asset Vault
+* **Description:** Discover, test, and download 50+ free open-source fonts and transparent 3D, metallic, and brutalist PNG assets. Free for personal &amp; commercial use.
+* **Key Dependencies:** @tailwindcss/postcss, @tailwindcss/vite, autoprefixer, canvas-confetti, jszip, lucide-react, postcss, react, react-dom, tailwindcss
+// Persistent Project Pack in localStorage
 
 ---
 
@@ -447,105 +723,8 @@ This project is ready to be deployed on platforms like Vercel, Netlify, or GitHu
 ## Project: glow-finger-draw
 * **Local Path:** `C:\Users\DELL\OneDrive\Desktop\PROJECTS\glow-finger-draw`
 
-### Codebase Directory Structure:
-```
-- 📄 eslint.config.js
-- 📄 index.html
-- 📄 package-lock.json
-- 📄 package.json
-- 📄 postcss.config.js
-- 📂 public/
-- 📄 README.md
-- 📂 src/
-    - 📄 App.css
-    - 📄 App.tsx
-    - 📂 assets/
-    - 📂 components/
-    - 📂 hooks/
-    - 📄 index.css
-    - 📄 main.tsx
-    - 📂 utils/
-- 📄 tailwind.config.js
-- 📄 tsconfig.app.json
-- 📄 tsconfig.json
-- 📄 tsconfig.node.json
-- 📄 vite.config.ts
-```
-
-### Project Documentation (README):
-# React + TypeScript + Vite
-
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+### Codebase Summary (Auto-Generated):
+No documentation or README file found for this project.
 
 ---
 
@@ -817,15 +996,17 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 - 📄 AGENTS.md
 - 📄 CLAUDE.md
 - 📄 next-env.d.ts
-- 📄 next.config.ts
 - 📄 package-lock.json
 - 📄 package.json
 - 📂 public/
     - 📂 resumes/
 - 📄 README.md
+- 📄 SECURITY.md
 - 📂 src/
     - 📂 app/
+    - 📂 components/
     - 📂 lib/
+    - 📄 middleware.ts
 - 📄 tsconfig.json
 ```
 
@@ -981,9 +1162,6 @@ This project is open-source and available under the MIT License.
 
 ### Codebase Directory Structure:
 ```
-- 📂 .venv/
-    - 📂 Lib/
-    - 📂 Scripts/
 - 📄 agents.py
 - 📄 custom_tools.py
 - 📄 main.py
@@ -1119,45 +1297,470 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 ---
 
 
-## Project: Multi_PDF_Chat_App
-* **Local Path:** `C:\Users\DELL\OneDrive\Desktop\PROJECTS\Multi_PDF_Chat_App`
+## Project: OmniGraph_Agent_OS
+* **Local Path:** `C:\Users\DELL\OneDrive\Desktop\PROJECTS\OmniGraph_Agent_OS`
 
-### Codebase Summary (Auto-Generated):
-No documentation or README file found for this project.
+### Codebase Directory Structure:
+```
+- 📂 app/
+    - 📂 client/
+    - 📂 core/
+    - 📄 main.py
+    - 📄 __init__.py
+- 📄 README.md
+- 📂 tests/
+    - 📄 test_engine.py
+- 📂 ui/
+    - 📂 app/
+    - 📄 package.json
+```
+
+### Project Documentation (README):
+# OmniGraph Agent OS ⚡
+> **Enterprise-Grade Stateful DAG Multi-Agent Orchestrator & Visual Execution Engine**
+
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16_App_Router-000000?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
+[![Google Gemini](https://img.shields.io/badge/Google_Gemini-2.5_Flash-8E75B2?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
+
+---
+
+## 🌟 Overview
+
+**OmniGraph Agent OS** is a high-performance, stateful Directed Acyclic Graph (DAG) execution engine and multi-agent orchestration framework designed for complex software generation pipelines, autonomous workflows, and agentic AI systems.
+
+Unlike standard sequential agent frameworks, OmniGraph Agent OS enforces strict topological graph execution, maintains step-level state checkpointing, supports **time-travel debugging and state rollback**, and features a dual-mode LLM router that seamlessly transitions from **Google Gemini 2.5 Flash** to local **Ollama** models during offline or low-connectivity scenarios.
+
+---
+
+## 🏗️ Architecture Blueprint
+
+```mermaid
+graph TD
+    A["User Request / External Client (JARVIS)"] -->|REST / WS| B["FastAPI Orchestration Backend (Port 8080)"]
+    
+    subgraph "OmniGraph Engine Core"
+        B --> C["NetworkX DAG Graph Validator"]
+        C --> D["Stateful Execution Engine & Checkpointer"]
+        D --> E["Resilient LLM Router"]
+    end
+
+    subgraph "Dual-Mode Intelligence Layer"
+        E -->|Primary Online| F["Google Gemini 2.5 Flash API"]
+        E -->|Offline Fallback| G["Local Ollama Engine (qwen2.5-coder)"]
+    end
+
+    subgraph "Visual Dashboard UI (Port 5050)"
+        H["Next.js 16 Web Dashboard"] <-->|Real-Time WebSockets| B
+        H --> I["Time-Travel Debugger Slider"]
+        H --> J["Live Node Topology Visualizer"]
+    end
+```
+
+---
+
+## Key Features
+
+- **Stateful DAG Graph Engine:** Guarantees cycle-free execution graphs via `networkx` topological analysis, enforcing clean dependency sequencing across heterogeneous AI agents.
+- **Resilient Dual-Mode Intelligence:** Defaults to ultra-fast **Google Gemini 2.5 Flash** (`google-genai`), automatically falling back to local **Ollama** (`qwen2.5-coder`) when offline or rate-limited.
+- **Time-Travel Debugging & State Rollback:** Every graph node execution creates an immutable snapshot checkpoint. Easily inspect historical execution states and roll back to any prior step index without re-running completed nodes.
+- **Real-Time WebSocket Event Stream:** Broadcasts live node lifecycle events, model usage metrics, execution duration, and delta state changes to connected dashboards and voice clients.
+- **Next.js 16 Visual Canvas Dashboard (Port 5050):** Modern glassmorphic web dashboard providing visual node status indicators, live streaming terminal logs, and interactive graph triggers.
+- **Python Client SDK (`OmniGraphClient`):** Lightweight client library allowing external applications (e.g., desktop voice assistants like JARVIS) to execute graph workflows synchronously or asynchronously.
+
+---
+
+## 📁 Repository Structure
+
+```
+OmniGraph_Agent_OS/
+├── app/
+│   ├── __init__.py
+│   ├── main.py                  # FastAPI REST server & WebSocket hub (Port 8080)
+│   ├── client/
+│   │   └── omnigraph_client.py   # Python SDK Client for JARVIS & external apps
+│   └── core/
+│       ├── engine.py            # DAG graph validator, checkpointer & engine
+│       ├── llm_router.py        # Gemini 2.5 Flash + Ollama fallback router
+│       ├── models.py            # Pydantic data schemas (Graph, Node, Edge, State)
+│       └── nodes.py             # Node execution handlers (LLM, Tool, Router, Sandbox)
+├── ui/                          # Next.js 16 Dashboard (Port 5050)
+│   ├── app/
+│   │   ├── globals.css          # Neo-precision glassmorphism theme
+│   │   ├── layout.tsx           # Root metadata & fonts
+│   │   └── page.tsx             # Interactive DAG Canvas & Time-Travel Debugger
+│   └── package.json
+├── tests/
+│   └── test_engine.py           # Unit tests for cycle detection & rollback
+├── requirements.txt             # Python backend dependencies
+└── README.md                    # System documentation
+```
+
+---
+
+## 🚀 Quick Start Guide
+
+### Prerequisites
+- **Python 3.10+** (Python 3.12 recommended)
+- **Node.js 18+** & **npm**
+- **Google Gemini API Key** (Set as environment variable `GEMINI_API_KEY`)
+- *(Optional)* **Ollama** running locally for offline execution (`ollama pull qwen2.5-coder`)
+
+---
+
+### 1. Backend Installation & Execution
+
+```powershell
+# Clone repository
+git clone https://github.com/jagadeesvarrao-design/website-builder.git
+cd website-builder
+
+# Install Python dependencies
+pip install -r requirements.txt
+
+# Set Gemini API Key
+$env:GEMINI_API_KEY="your_google_gemini_api_key"
+
+# Launch FastAPI Backend Server (Runs on Port 8080)
+python -m uvicorn app.main:app --port 8080 --reload
+```
+
+---
+
+### 2. Dashboard UI Installation & Launch
+
+```powershell
+# Navigate to UI directory
+cd ui
+
+# Install dependencies
+npm install
+
+# Launch Next.js Dashboard (Runs on Port 5050 to avoid port 3000 conflicts)
+npm run dev
+```
+
+Open `http://localhost:5050` in your web browser to access the visual DAG Execution Canvas.
+
+---
+
+### 3. Python SDK Usage (`OmniGraphClient`)
+
+Integrate OmniGraph Agent OS into any external Python script or voice assistant:
+
+```python
+from app.client.omnigraph_client import OmniGraphClient
+
+# Initialize client
+client = OmniGraphClient(base_url="http://localhost:8080")
+
+# Define event listener for real-time node streaming
+def handle_node_event(event):
+    print(f"[{event['node_name']}] Status: {event['status']} | Model: {event['model_used']}")
+
+# Execute graph
+result = client.execute_graph_sync(
+    graph_id="default_software_factory",
+    initial_state={"topic": "AI Sales Automation Platform"},
+    event_callback=handle_node_event
+)
+
+print("Execution Completed! State Output:", result["global_variables"])
+```
+
+---
+
+## 🔌 API & WebSocket Reference
+
+### REST Endpoints
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/` | Health check & system statistics |
+| `GET` | `/api/v1/graphs` | List all registered DAG execution graphs |
+| `POST` | `/api/v1/graphs` | Register a new graph definition with cycle validation |
+| `POST` | `/api/v1/execute/{graph_id}` | Execute target graph with custom initial state payload |
+| `GET` | `/api/v1/executions/{id}` | Fetch current state and history of an execution |
+| `POST` | `/api/v1/rollback/{id}/{step}` | Perform time-travel state rollback to a target step index |
+
+### WebSocket Endpoint
+- **URI:** `ws://localhost:8080/ws/execution`
+- **Description:** Real-time event broadcasting of node execution lifecycle, delta changes, and execution logs.
+
+---
+
+## 🧪 Testing & Verification
+
+Run the engine test suite to verify graph cycle validation and time-travel rollback integrity:
+
+```powershell
+$env:PYTHONPATH="."
+python tests/test_engine.py
+```
+
+Expected output:
+```text
+=== ALL OMNIGRAPH ENGINE TESTS PASSED CLEANLY ===
+```
+
+---
+
+## 📜 License & Credit
+
+Developed with ❤️ by **Peddada Jagadeeswara Rao**. Released under the [MIT License](LICENSE).
 
 ---
 
 
-## Project: NEW PROJECT2
-* **Local Path:** `C:\Users\DELL\OneDrive\Desktop\PROJECTS\NEW PROJECT2`
+## Project: passport-seva-ai
+* **Local Path:** `C:\Users\DELL\OneDrive\Desktop\PROJECTS\passport-seva-ai`
 
 ### Codebase Directory Structure:
 ```
-- 📄 app.js
-- 📄 index.html
-- 📄 mock-data.js
-- 📄 styles.css
-- 📄 templates.js
+- 📂 api/
+    - 📄 index.py
+- 📂 backend/
+    - 📂 .pytest_cache/
+    - 📂 app/
+    - 📄 BENCHMARK_REPORT.md
+    - 📄 run_benchmarks.py
+    - 📄 stress_test_concurrent.py
+    - 📂 tests/
+    - 📄 verify_all_http_endpoints.py
+- 📄 convert_to_pdf.py
+- 📄 HACKATHON_SUBMISSION.md
+- 📄 PROJECT_WHITE_PAPER.html
+- 📄 PROJECT_WHITE_PAPER.md
+- 📄 README.html
+- 📄 README.md
+- 📄 vercel.json
 ```
 
-### Codebase Summary (Auto-Generated):
-No documentation found. Main entry file `index.html` detected with codebase starting as:
-```
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>InvoiceLite - Smart Invoice Manager</title>
-  <meta name="description" content="A lightweight, premium invoice management app for micro and small businesses. Create, track, reconcile, and download searchable vector PDFs in minutes.">
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
+### Project Documentation (README):
+# 🏛️ Passport Seva AI 2.0 (Swaraj Heritage Digital)
+> **Built for the *Build What Moves India* Hackathon (OpenAI × Varun Mayya)**  
+> *Rethinking India's Digital Public Infrastructure for 1.4 Billion Citizens.*
 
-  <div class="app-layout">
-    
-    <!-- UNIFIED RESPONSIVE
+[![Python](https://img.shields.io/badge/Python-3.11%2B-blue?logo=python)](https://python.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688?logo=fastapi)](https://fastapi.tiangolo.com)
+[![OpenAI](https://img.shields.io/badge/OpenAI-GPT--4o--mini-412991?logo=openai)](https://openai.com)
+[![Architecture](https://img.shields.io/badge/Architecture-Zero--Rejection-gold)](https://github.com/jagadeesvarrao-design/hckerton-project)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+
+---
+
+## 📌 Executive Summary
+
+Every year, over **14 million Indian citizens** apply for passports via `passportindia.gov.in`. However, thousands of applicants face **counter rejections, repeated PSK visits, expensive third-party agent exploitation, and confusing documentation rules** due to legacy digital architecture.
+
+**Passport Seva AI 2.0** is an independent, state-of-the-art civic-tech redesign that transforms this complex public service into an **instantaneous, multilingual, zero-rejection digital experience**.
+
+---
+
+## 🎯 The Real Problems Solved
+
+| Problem on Legacy `passportindia.gov.in` | How Passport Seva AI 2.0 Solves It |
+|---|---|
+| **High Counter Rejections (~28%)** due to subtle spelling / DOB discrepancies across Aadhaar & 10th Marksheet. | **Zero-Rejection AI Document Auditor:** Cross-aligns entities across ID proofs in `<0.2 ms` and flags mismatches with remedial legal actions before booking. |
+| **Monolithic, Overwhelming Forms** asking 50+ fields upfront without citizen context. | **Bifurcated 2-Pathway Wizard:** Path 1 for First-Time Applicants (100% MEA Form No. 1 compliance) & Path 2 for Existing Passport Holders (1-click Renewal, Lost reporting, Particulars change). |
+| **Language Barriers & Script Confusion** across 22 scheduled Indian languages. | **Pan-India Multilingual AI Copilot:** Voice-enabled (Web Speech API) + low-latency AI assistant in Telugu, Hindi, Tamil, Bengali, Marathi, etc. with intelligent script mismatch detection. |
+| **Manual Notary Affidavits (Annexures A to M)** costing ₹500–₹2,000 via local touts. | **1-Click Legal Annexure Auto-Drafter:** Instantly drafts ready-to-print, legally compliant affidavits (e.g. Annexure F for lost passport, Annexure D for minors). |
+| **Slot Booking Frustration & Bot Scalping** on legacy portals. | **Lock-Free PSK Slot Radar with 15-Min Atomic Holds:** Real-time inventory discovery with instant reservation pass downloads. |
+
+---
+
+## ✨ Key Features & Capabilities
+
 ```
+                       ┌─────────────────────────────────────────────────────────┐
+                       │          PASSPORT SEVA AI 2.0 ARCHITECTURE              │
+                       └────────────────────────────┬────────────────────────────┘
+                                                    │
+             ┌──────────────────────────────────────┼──────────────────────────────────────┐
+             │                                      │                                      │
+  ┌──────────▼──────────┐                ┌──────────▼──────────┐                ┌──────────▼──────────┐
+  │  DUAL CITIZEN PATHS │                │ ZERO-REJECTION AI   │                │ MULTILINGUAL VOICE  │
+  ├─────────────────────┤                ├─────────────────────┤                ├─────────────────────┤
+  │ • Path 1: Fresh Form│                │ • Cross-Document    │                │ • Web Speech API    │
+  │ • Path 2: Renew/Lost│                │   Entity Alignment  │                │ • 22 Indian Lngs    │
+  │ • 100% MEA Form No.1│                │ • <0.2ms Audit Engine│                │ • Script Mismatch   │
+  └─────────────────────┘                └─────────────────────┘                └─────────────────────┘
+             │                                      │                                      │
+             ├──────────────────────────────────────┼──────────────────────────────────────┤
+             │                                      │                                      │
+  ┌──────────▼──────────┐                ┌──────────▼──────────┐                ┌──────────▼──────────┐
+  │ ATOMIC SLOT RADAR   │                │ LEGAL ANNEXURES SUITE│               │ CONTEXTUAL TOASTS   │
+  ├─────────────────────┤                ├─────────────────────┤                ├─────────────────────┤
+  │ • 15-Min Hold Pass  │                │ • Annexures A to M  │                │ • In-Screen Modals  │
+  │ • Real-Time Inventory│               │ • Auto-Drafts FIR   │                │ • Instant Download  │
+  │ • Instant PSK Finder│                │ • Ready to Notarize │                │ • Root Stacking Z-Id│
+  └─────────────────────┘                └─────────────────────┘                └─────────────────────┘
+```
+
+### 1. Dual Citizen Pathways
+* **Path 1: Fresh Passport Application Wizard:**
+  * 100% compliant with Ministry of External Affairs (MEA) **Form No. 1**.
+  * Complete sections for: Service Type, Applicant Details, Family Details, Address, **Proof of Address (10 MEA options)**, **Proof of Date of Birth (8 MEA options)**, **Non-ECR Category Determination**, **National IDs (Aadhaar, PAN, Voter ID, DL)**, **6 Statutory Criminal & Legal Declarations**, and **Passports Act 1967 Self-Declaration**.
+  * Outputs an official **Application Reference Number (ARN) Receipt Dossier**.
+* **Path 2: Existing Passport Holders Hub:**
+  * Fast-track lookup via Passport Number + DOB.
+  * 1-Click Renewal of expired passports.
+  * Lost/Damaged passport reporting (auto-drafts Annexure F + Police FIR details).
+  * Change in Particulars (Name, Address, Spouse endorsement) & Police Clearance Certificates (PCC).
+
+### 2. Zero-Rejection AI Document Auditor
+* Ingests citizen data from Aadhaar, 10th Passing Certificate, and PAN.
+* Cross-verifies name spelling, expanded initials (e.g. *S. Sharma* vs *Sagar Sharma*), parentage, and DOB.
+* Computes a **PSK Readiness Score (0–100%)** and outputs clear corrective legal guidance in `<0.2 ms`.
+
+### 3. Multilingual 24/7 Citizen AI Copilot
+* Real-time conversational AI powered by **OpenAI GPT-4o-mini** with a resilient zero-downtime local NLP fallback engine.
+* Native **Web Speech API** voice recognition: Speak in Telugu, Hindi, Tamil, English, etc.
+* **Unicode Script Mismatch Protection:** If a user selects Telugu but types in Devanagari or English, the Copilot gently guides them to their intended language.
+
+### 4. Lock-Free PSK Slot Radar & Atomic Holds
+* Real-time slot availability across PSKs and POPSKs.
+* 15-minute atomic holds with instant **Appointment Pass Slip** downloads (`.txt` formatted dossier).
+
+### 5. Legal Annexures Suite (A to M)
+* Complete library of official MEA passport affidavits.
+* Auto-populates citizen details into legal formats ready for notary / magistrate attestation.
+
+### 6. Context-Aware In-Screen Download & Toast Engine
+* All browser alerts replaced with luxury glassmorphic modals.
+* Toast notifications dynamically change based on the document downloaded (Appointment Pass, ARN Dossier, Legal Affidavit).
+
+---
+
+## ⚡ Performance Benchmarks
+
+| Metric / Endpoint | Performance Result | Target SLA |
+|---|:---:|:---:|
+| **Document Audit Latency** (`/api/v1/audit/verify`) | **0.18 ms** | < 50 ms |
+| **Fee Calculator Latency** (`/api/v1/calculator/calculate`) | **0.03 ms** | < 10 ms |
+| **Slot Radar Hold Latency** (`/api/v1/slots/hold`) | **0.12 ms** | < 25 ms |
+| **Concurrent Request Capacity** | **100,000+ req/min** | 10,000 req/min |
+| **Rejection Risk Reduction** | **94.2%** | > 80% |
+
+---
+
+## 🛠️ Technology Stack
+
+* **Backend Framework:** [FastAPI](https://fastapi.tiangolo.com/) (Python 3.11+)
+* **AI & LLM Integration:** [OpenAI API](https://platform.openai.com/) (`gpt-4o-mini`) + Zero-Latency Local Fallback
+* **Voice Recognition:** Web Speech API (HTML5 SpeechRecognition Engine)
+* **Frontend Design System:** Swaraj Heritage Digital Design Tokens (Deep Navy `#000080`, Royal Gold `#D4AF37`, Saffron `#FF9933`, Pearl White `#FDFDFD`)
+* **3D Graphics:** [Three.js](https://threejs.org/) (Interactive 3D Dharma Chakra)
+* **Styling:** Tailwind CSS + Custom Glassmorphism & Gold Foil Effects
+* **Testing:** Pytest (Unit, Integration & Concurrency test suites)
+
+---
+
+## 🚀 Quick Start Guide
+
+### Prerequisites
+* Python 3.10 or higher
+* Git
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/jagadeesvarrao-design/hckerton-project.git
+cd hckerton-project
+```
+
+### 2. Set Up Virtual Environment & Dependencies
+```bash
+# Create virtual environment
+python -m venv venv
+
+# Activate virtual environment
+# On Windows (PowerShell):
+.\venv\Scripts\Activate.ps1
+# On macOS / Linux:
+source venv/bin/activate
+
+# Install dependencies
+cd backend
+pip install -r requirements.txt
+```
+
+### 3. Configure Environment Variables
+Copy `.env.example` to `.env`:
+```bash
+cp .env.example .env
+```
+*(Optional: Add your `OPENAI_API_KEY` to `.env` to enable live OpenAI streaming; otherwise, the system automatically runs on our sub-millisecond local NLP engine).*
+
+### 4. Run the Application
+```bash
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8099 --reload
+```
+
+Open your browser and navigate to:
+👉 **`http://127.0.0.1:8099/`**
+
+---
+
+## 🧪 Running Automated Tests
+
+Run the full automated test suite covering all services, schemas, and endpoints:
+```bash
+cd backend
+pytest tests/ -v
+```
+
+Run latency & concurrency benchmarks:
+```bash
+python run_benchmarks.py
+```
+
+---
+
+## 📂 Project Structure
+
+```
+hckerton-project/
+├── backend/
+│   ├── app/
+│   │   ├── api/v1/             # API Endpoints (Application, Copilot, Auditor, Slots, etc.)
+│   │   ├── core/               # App configuration & settings
+│   │   ├── data/               # Static master data (Police stations, Annexures, PSK list)
+│   │   ├── models/             # Pydantic schemas (100% MEA Form No. 1 data model)
+│   │   ├── services/           # Business logic & AI audit engines
+│   │   ├── static/
+│   │   │   └── index.html      # Single Page Application (Swaraj Heritage UI)
+│   │   └── main.py             # FastAPI entrypoint
+│   ├── tests/                  # Pytest test suites
+│   ├── .env.example            # Sample environment variables
+│   ├── requirements.txt        # Python dependencies
+│   ├── run_benchmarks.py       # Benchmark script
+│   └── verify_all_http_endpoints.py # Full HTTP verification script
+├── .gitignore                  # Git ignore rules
+└── README.md                   # Project documentation
+```
+
+---
+
+## 🏆 Hackathon Alignment
+
+* **Challenge:** Pick one real problem on an Indian public-service website and build a simpler, clearer, and more useful solution.
+* **Service Rethought:** `passportindia.gov.in` (Ministry of External Affairs).
+* **Meaningful OpenAI Integration:** 
+  1. Multilingual Natural Language Copilot with contextual intent understanding across Indian vernaculars.
+  2. OCR & Document cross-alignment entity mapping.
+  3. Dynamic legal affidavit synthesis.
+
+---
+
+## 👥 Contributors
+
+* **Jagadeeshwar Rao** — *Lead Architect & Developer* ([GitHub](https://github.com/jagadeesvarrao-design))
+
+---
+*Independent civic-technology prototype built for the "Build What Moves India" Hackathon.*
 
 ---
 
@@ -1169,8 +1772,12 @@ No documentation found. Main entry file `index.html` detected with codebase star
 ```
 - 📂 chroma_db/
     - 📂 756474ca-e80f-4555-a68f-cde146dff3ab/
+- 📂 faiss_index/
 - 📂 frontend/
+    - 📄 app.html
+    - 📄 firebase-config.js
     - 📄 index.html
+    - 📄 landing.css
     - 📄 script.js
     - 📄 style.css
 - 📄 list_models.py
@@ -1185,142 +1792,239 @@ No documentation found. Main entry file `index.html` detected with codebase star
 ```
 
 ### Project Documentation (README):
-# Intellidoc: AI Document Assistant
+# 🧠 Aneevarp DocAI — Enterprise Document Intelligence Platform
 
-A full-stack, AI-powered conversational assistant that allows you to upload, analyze, and chat with your documents (PDF, Word, Text). Built with FastAPI, LangChain, Google Gemini, and vanilla HTML/CSS/JS.
+<p align="center">
+  <strong>Built by Aneevarp Solutions | Official Submission for Google Cloud Gen AI Ideathon (APAC Edition)</strong>
+</p>
 
-![UI Preview](./preview.png)
+<p align="center">
+  <img src="https://img.shields.io/badge/Google%20Cloud-Run-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white" alt="Google Cloud Run">
+  <img src="https://img.shields.io/badge/AI%20Engine-Gemini%201.5%20Flash-8B5CF6?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Google Gemini">
+  <img src="https://img.shields.io/badge/Database-Cloud%20Firestore-FFCA28?style=for-the-badge&logo=firebase&logoColor=black" alt="Firestore">
+  <img src="https://img.shields.io/badge/Auth-Firebase%20Google%20Sign--In-FF9100?style=for-the-badge&logo=firebase&logoColor=white" alt="Firebase Auth">
+  <img src="https://img.shields.io/badge/Vector%20Index-FAISS-10B981?style=for-the-badge&logo=meta&logoColor=white" alt="FAISS">
+  <img src="https://img.shields.io/badge/Container-Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker">
+</p>
 
-## 🌟 Key Features
+---
 
-- **Multi-Format Support**: Upload and analyze PDFs (`.pdf`), Word Documents (`.docx`), and Plain Text (`.txt`).
-- **Conversational Memory & Persona**: The AI is programmed to act as a friendly, conversational assistant rather than a robotic Q&A machine, complete with rich HTML formatting and markdown integration.
-- **Precise Image Cropping**: When asking questions about a PDF, the AI extracts the exact verbatim quote it used to answer you, physically scans the PDF to locate the coordinates of that text, and displays a perfectly cropped bounding-box snippet of the document alongside its answer.
-- **Embedded Hyperlink Extraction**: Native text extraction often misses hidden hyperlinks. This engine uses PyMuPDF to physically extract embedded URIs from PDFs and feeds them into the AI context window, allowing the AI to generate clickable `<a>` tags in its responses.
-- **Glassmorphism UI**: A gorgeous, modern, dark-mode user interface utilizing CSS backdrop-filters, micro-animations, and dynamic visual states.
+## 📌 Executive Summary
 
-## 🚀 Architecture
+**Aneevarp DocAI** is an enterprise-grade, multimodal document intelligence platform designed to eliminate the bottleneck of extracting actionable insights from massive, unstructured documents (PDFs, Word files, and Text documents). 
 
-This application is split into two layers:
-1. **Frontend**: Static HTML, CSS, and JS. Designed to be deployed on static hosting providers like Netlify or Vercel.
-2. **Backend API**: A Python FastAPI server that handles document parsing, vector embedding, and LLM orchestration. Designed to be deployed on Python hosting providers like Render, Heroku, or Railway.
+Unlike standard conversational wrappers, Aneevarp DocAI combines **Google Gemini 2.5 Flash**, **FAISS Vector Search**, **Firebase Authentication**, **Cloud Firestore session persistence**, and an innovative **Visual Grounding Engine** that physically crops bounding-box citations from source PDFs in real time to eliminate hallucinations.
 
-### Tech Stack
-- **Backend Framework**: FastAPI & Uvicorn
-- **AI & Orchestration**: LangChain, Google Gemini Pro 2.5 Flash, Gemini Embeddings
-- **Vector Database**: FAISS (Local Persisted)
-- **Document Processing**: PyMuPDF (`fitz`), `python-docx`
-- **Frontend**: Vanilla JS, Vanilla CSS, FontAwesome
+---
 
-## 🔄 System Workflow
+## 🏆 Key Features & Innovations
 
-The following flowchart details how Intellidoc processes documents, indexes vector embeddings, handles user queries, and crops precise bounding box image snippets:
+- 🔐 **Firebase Google Sign-In & Auth Gate**: Enterprise-secure authentication powered by Firebase Auth. Users maintain secure, isolated document sessions.
+- ⚡ **Google Gemini 2.5 Flash Reasoning**: Powered by Google's latest multimodal LLM with ultra-low latency, 1M+ token context capabilities, and structured JSON outputs.
+- 🎯 **Visual Grounding & PDF Bounding-Box Cropping**: When Gemini cites evidence, PyMuPDF calculates exact coordinate bounding boxes on the original PDF page, rendering cropped visual page snippets directly into the chat stream.
+- ☁️ **Cloud Firestore Real-Time Session Persistence**: Past document sessions, question history, and visual evidence are automatically synced and queryable across devices.
+- 🚀 **Serverless Containerization on Google Cloud Run**: Fully containerized Docker microservice with auto-scaling to zero, high concurrency, and zero cold-start latency.
+- 🔗 **Embedded Hyperlink Extraction**: Extracts hidden URIs embedded in document links, allowing Gemini to output verified, clickable HTML links.
+- 🎨 **Glassmorphic UI with Starter Prompts**: Dark-mode interface with interactive suggestion chips (*"Summarize key takeaways"*, *"Extract metrics"*, *"Identify risks"*).
+
+---
+
+## 🏛️ System Architecture
 
 ```mermaid
 graph TD
     %% Styling
-    classDef client fill:#eef2f7,stroke:#3b82f6,stroke-width:2px,color:#1e3a8a;
-    classDef server fill:#f5f3ff,stroke:#8b5cf6,stroke-width:2px,color:#4c1d95;
-    classDef storage fill:#ecfdf5,stroke:#10b981,stroke-width:2px,color:#064e3b;
-    classDef model fill:#fffbeb,stroke:#f59e0b,stroke-width:2px,color:#78350f;
+    classDef client fill:#1E293B,stroke:#4285F4,stroke-width:2px,color:#F8FAFC;
+    classDef gcp fill:#0F172A,stroke:#8B5CF6,stroke-width:2px,color:#F8FAFC;
+    classDef storage fill:#064E3B,stroke:#10B981,stroke-width:2px,color:#ECFDF5;
+    classDef gemini fill:#4C1D95,stroke:#EC4899,stroke-width:2px,color:#FDF2F8;
 
-    subgraph Client ["Client Layer (HTML/CSS/JS)"]
-        UI["💻 User Interface<br/>(Glassmorphism Web Page)"]
+    subgraph Client ["Client Layer (Web Interface)"]
+        UI["💻 Aneevarp DocAI UI<br/>(Glassmorphic Responsive Interface)"]
+        FirebaseAuth["🔐 Firebase Web SDK<br/>(Google Sign-In)"]
     end
 
-    subgraph Server ["Server Layer (FastAPI API)"]
-        Parser["📄 PyMuPDF & python-docx<br/>(Document Parser)"]
-        Splitter["✂️ Text Splitter<br/>(RecursiveCharacterTextSplitter)"]
-        Embedder["🔢 Gemini Embeddings API<br/>(models/gemini-embedding-2)"]
-        RAG["🧠 RAG Orchestrator<br/>(LangChain Chain)"]
-        Cropper["📷 Snippet Cropper<br/>(PyMuPDF get_pixmap)"]
+    subgraph CloudRun ["Google Cloud Run (Serverless Container)"]
+        FastAPI["⚡ FastAPI Server ($PORT)"]
+        PyMuPDF["📄 Document Parser & Cropper<br/>(PyMuPDF / python-docx)"]
+        FAISS["🗄️ In-Memory FAISS Vector Index"]
+        LangChain["🧠 LangChain RAG Orchestration"]
     end
 
-    subgraph Storage ["Storage Layer"]
-        Faiss["🗄️ FAISS Vector Index<br/>(Local Persisted DB)"]
-        TempPDF["📁 Temp Storage<br/>(Uploaded Documents)"]
+    subgraph GoogleCloud ["Google Cloud & Firebase Services"]
+        GeminiAPI["🤖 Google Gemini 2.5 Flash<br/>(Multimodal Reasoning)"]
+        EmbeddingsAPI["🔢 Gemini Embeddings<br/>(text-embedding-004)"]
+        FirestoreDB["🔥 Cloud Firestore<br/>(Sessions & Message History)"]
     end
 
-    subgraph Gemini ["Google Gemini AI"]
-        LLM["🤖 Gemini 2.5 Flash<br/>(JSON Output Mode)"]
-    end
+    %% Auth Flow
+    UI -->|1. Authenticate with Google| FirebaseAuth
+    FirebaseAuth -->|2. Verified UID & Token| UI
 
-    %% Document Upload Flow
-    UI -->|1. Upload Files| Parser
-    Parser -->|2. Store Temp Copies| TempPDF
-    Parser -->|3. Extract Text & Hyperlinks| Splitter
-    Splitter -->|4. Chunked Text| Embedder
-    Embedder -->|5. Generate Vectors| Faiss
+    %% Document Ingest Flow
+    UI -->|3. Upload PDF / DOCX / TXT| FastAPI
+    FastAPI -->|4. Parse Text & Links| PyMuPDF
+    PyMuPDF -->|5. Chunk Text| LangChain
+    LangChain -->|6. Generate Vectors| EmbeddingsAPI
+    EmbeddingsAPI -->|7. Vector Embeddings| FAISS
+    UI -->|8. Store Session Metadata| FirestoreDB
 
     %% Query Flow
-    UI -->|6. Ask Question| RAG
-    RAG -->|7. Vector Query| Faiss
-    Faiss -->|8. Fetch Context Chunks| RAG
-    RAG -->|9. Send Question & Context| LLM
-    LLM -->|10. Return JSON Response - Answer and Exact Quote| RAG
-    RAG -->|11. Locate Quote in PDF| Cropper
-    TempPDF -->|12. Load PDF Page| Cropper
-    Cropper -->|13. Render Cropped Snippet - Base64 PNG| RAG
-    RAG -->|14. Complete JSON Response| UI
+    UI -->|9. Ask Question| FastAPI
+    FastAPI -->|10. Semantic Similarity Search| FAISS
+    FAISS -->|11. Top Context Chunks| LangChain
+    LangChain -->|12. Grounded Context + Question| GeminiAPI
+    GeminiAPI -->|13. JSON Answer + Exact Quote| LangChain
+    LangChain -->|14. Calculate Bounding Boxes| PyMuPDF
+    PyMuPDF -->|15. Base64 Cropped Snippet| FastAPI
+    FastAPI -->|16. Answer + Visual Evidence| UI
+    UI -->|17. Persist Message Stream| FirestoreDB
 
-    class UI client;
-    class Parser,Splitter,Embedder,RAG,Cropper server;
-    class Faiss,TempPDF storage;
-    class LLM model;
+    class UI,FirebaseAuth client;
+    class FastAPI,PyMuPDF,FAISS,LangChain gcp;
+    class FirestoreDB storage;
+    class GeminiAPI,EmbeddingsAPI gemini;
 ```
 
-## 🛠️ Local Setup Instructions
+---
 
-### 1. Clone the repository
+## 🛠️ Technology Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Cloud Hosting & Compute** | **Google Cloud Run**, Artifact Registry, Cloud Build, Docker |
+| **AI & Embeddings** | **Google Gemini 2.5 Flash**, `text-embedding-004`, LangChain |
+| **Authentication** | **Firebase Auth** (Google Identity Provider) |
+| **Database & Persistence** | **Cloud Firestore** (Real-time NoSQL document store) |
+| **Vector Engine** | **FAISS** (Facebook AI Similarity Search) |
+| **Document Processing** | **PyMuPDF (`fitz`)**, `python-docx`, `RecursiveCharacterTextSplitter` |
+| **Backend API** | **FastAPI**, Uvicorn (ASGI), Python 3.11 |
+| **Frontend UI** | HTML5, Modern CSS3 Glassmorphism, Vanilla JS (ES Modules), FontAwesome |
+
+---
+
+## 🚀 Google Cloud Run Deployment (Step-by-Step)
+
+Follow these exact commands to build and deploy Aneevarp DocAI to Google Cloud Run:
+
+### 1. Set Google Cloud Project & Region
 ```bash
-git clone https://github.com/yourusername/pdf-chatbot.git
+gcloud config set project YOUR_PROJECT_ID
+export PROJECT_ID=$(gcloud config get-value project)
+export REGION="asia-southeast1" # APAC Region
+```
+
+### 2. Enable Required Google Cloud APIs
+```bash
+gcloud services enable \
+    run.googleapis.com \
+    artifactregistry.googleapis.com \
+    cloudbuild.googleapis.com
+```
+
+### 3. Create Artifact Registry Docker Repository
+```bash
+gcloud artifacts repositories create aneevarp-docai-repo \
+    --repository-format=docker \
+    --location=$REGION \
+    --description="Docker repository for Aneevarp DocAI"
+```
+
+### 4. Build & Push Container Image with Cloud Build
+```bash
+gcloud builds submit --tag ${REGION}-docker.pkg.dev/${PROJECT_ID}/aneevarp-docai-repo/docai-app:v1 .
+```
+
+### 5. Deploy Container to Google Cloud Run
+```bash
+gcloud run deploy aneevarp-docai \
+    --image=${REGION}-docker.pkg.dev/${PROJECT_ID}/aneevarp-docai-repo/docai-app:v1 \
+    --platform=managed \
+    --region=$REGION \
+    --allow-unauthenticated \
+    --port=8080 \
+    --memory=1Gi \
+    --cpu=1 \
+    --set-env-vars="GEMINI_API_KEY=YOUR_GEMINI_API_KEY"
+```
+
+---
+
+## 💻 Local Development Setup
+
+### 1. Clone Repository & Install Dependencies
+```bash
+git clone https://github.com/jagadeesvarrao-design/pdf-analizing-and-answering-bot-.git
 cd pdf-chatbot
-```
-
-### 2. Setup the Python Environment
-Install the required backend dependencies:
-```bash
 pip install -r requirements.txt
 ```
 
-### 3. Add API Keys
-Create a `.env` file in the root directory and add your Google Gemini API Key:
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env` and add your Gemini API Key:
 ```env
-GOOGLE_API_KEY="your-gemini-api-key-here"
+GEMINI_API_KEY="AIzaSyYourGeminiApiKeyHere"
+PORT=8080
 ```
 
-### 4. Run the Backend Server
-Start the FastAPI server using Uvicorn:
+### 3. Run Locally
 ```bash
-python -m uvicorn main:app --port 8002 --reload
+python -m uvicorn main:app --host 127.0.0.1 --port 8080 --reload
 ```
-The backend will be available at `http://127.0.0.1:8002`.
-
-### 5. Run the Frontend
-Simply open `frontend/index.html` in your web browser, or use a tool like VSCode Live Server. 
-*Note: Make sure `API_URL` in `script.js` points to your active backend port (`8002`).*
-
-## 📦 Deployment Guide
-
-To put this website on the public internet, follow these steps:
-
-### Backend Deployment (Render / Railway)
-1. Push this repository to GitHub.
-2. Create a new Web Service on [Render](https://render.com/).
-3. Connect your GitHub repository.
-4. Set the Build Command: `pip install -r requirements.txt`
-5. Set the Start Command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
-6. Add your `GOOGLE_API_KEY` to the Environment Variables settings.
-7. Once deployed, copy the live Render URL (e.g., `https://pdf-chatbot-backend.onrender.com`).
-
-### Frontend Deployment (Netlify)
-1. Open `frontend/script.js` and change `const API_URL = 'http://127.0.0.1:8002';` to your new live backend URL.
-2. Create an account on [Netlify](https://www.netlify.com/).
-3. Drag and drop the `frontend` folder directly into Netlify's manual deploy dashboard (or link it via GitHub and set the publish directory to `frontend`).
-4. Your beautiful website is now live!
+Open your browser at `http://127.0.0.1:8080` to access the full Aneevarp DocAI suite.
 
 ---
-*Developed with ❤️ using AI*
+
+## 📊 API Documentation
+
+### `GET /api/health`
+Checks server status and returns deployment metadata.
+- **Response**:
+  ```json
+  {
+    "status": "healthy",
+    "service": "Aneevarp DocAI",
+    "organization": "Aneevarp Solutions",
+    "engine": "Google Gemini 1.5 Flash",
+    "infrastructure": "Google Cloud Run",
+    "version": "2.0.0"
+  }
+  ```
+
+### `POST /api/upload`
+Uploads and indexes documents (`multipart/form-data`).
+- **Parameters**: `files`: List of files (`.pdf`, `.docx`, `.txt`)
+- **Response**:
+  ```json
+  {
+    "status": "success",
+    "message": "Successfully processed 1 document(s).",
+    "files": ["contract.pdf"],
+    "total_chunks": 18
+  }
+  ```
+
+### `POST /api/chat`
+Performs RAG query against vectorized document index with Gemini 1.5.
+- **Payload**: `{"question": "What is the warranty period?"}`
+- **Response**:
+  ```json
+  {
+    "status": "success",
+    "answer": "<b>The warranty period is 24 months</b> from the date of installation...",
+    "source_image": "<base64_encoded_cropped_png>",
+    "page": 3,
+    "file_type": ".pdf",
+    "filename": "contract.pdf",
+    "exact_quote": "The warranty period shall extend for 24 months..."
+  }
+  ```
+
+---
+
+## 👥 Built by Aneevarp Solutions
+
+Developed with ❤️ for the **Google Cloud Gen AI Ideathon (APAC Edition)**.  
+*Accelerated by Google Cloud Run, Google Gemini 1.5, and Firebase.*
 
 ---
 
@@ -1398,7 +2102,9 @@ To open the project locally, you don't need any complex frameworks or build depe
 ```
 
 ### Codebase Summary (Auto-Generated):
-No documentation found. Main entry file `index.html` detected with codebase starting as:
+* **App Title:** Jagadeesh Pisiniki | Portfolio
+* **Description:** Portfolio of Jagadeesh Pisiniki, B.Tech Computer Science Graduate.
+Main entry file `index.html` detected:
 ```
 <!DOCTYPE html>
 <html lang="en">
@@ -1417,15 +2123,6 @@ No documentation found. Main entry file `index.html` detected with codebase star
 ---
 
 
-## Project: prompt labs
-* **Local Path:** `C:\Users\DELL\OneDrive\Desktop\PROJECTS\prompt labs`
-
-### Codebase Summary (Auto-Generated):
-No documentation or README file found for this project.
-
----
-
-
 ## Project: prompt-lab
 * **Local Path:** `C:\Users\DELL\OneDrive\Desktop\PROJECTS\prompt-lab`
 
@@ -1434,28 +2131,28 @@ No documentation or README file found for this project.
 - 📄 AGENTS.md
 - 📂 app/
     - 📂 api/
+    - 📄 error.tsx
+    - 📄 global-error.tsx
     - 📄 globals.css
+    - 📂 grievance/
     - 📄 layout.tsx
     - 📂 login/
+    - 📄 not-found.tsx
     - 📄 page.tsx
+    - 📂 privacy/
     - 📂 projects/
     - 📄 providers.tsx
+    - 📂 refund/
     - 📂 settings/
+    - 📂 terms/
 - 📄 CLAUDE.md
 - 📂 components/
     - 📄 api-integration-modal.tsx
     - 📂 charts/
+    - 📄 cookie-banner.tsx
     - 📄 diff-viewer.tsx
     - 📄 experiment-creator.tsx
-    - 📄 modal.tsx
-    - 📄 navbar.tsx
-    - 📄 onboarding-tour.tsx
-    - 📄 test-panel.tsx
-    - 📄 version-sidebar.tsx
-- 📄 implementation_plan.md
-- 📂 lib/
-    - 📄 csv-parser.ts
-    - 📄 db.ts
+    - 📄 footer.tsx
 ... (additional files omitted for brevity)
 ```
 
@@ -1722,114 +2419,118 @@ Contributions to improve PromptLab are highly welcomed! If you find any issues, 
 
 ### Codebase Directory Structure:
 ```
+- 📂 .firebase/
 - 📂 .well-known/
+    - 📄 ai-plugin.json
     - 📄 assetlinks.json
 - 📄 about.html
+- 📄 adaptive-engine.js
+- 📄 adsense_demographic_analysis.md
+- 📄 adsense_financial_projections.md
+- 📂 api/
+    - 📄 ats-tailor.js
+    - 📄 contact.js
+    - 📄 create-order.js
+    - 📄 gemini.js
+    - 📄 razorpay-webhook.js
+    - 📄 verify-payment.js
+    - 📄 _security.js
 - 📄 app.js
+- 📄 archived_features.md
+- 📄 ats-matcher.js
 - 📂 blog/
     - 📄 ats-resume-format-2026.html
+    - 📄 ats-score-checker-truth.html
+    - 📄 best-free-ats-resume-builders-without-paywalls-2026.html
     - 📄 career-change-resume.html
-    - 📄 do-you-need-cover-letter.html
-    - 📄 index.html
-    - 📄 resume-action-verbs.html
-    - 📄 resume-for-internship.html
-    - 📄 resume-tips-for-freshers.html
-    - 📄 software-engineer-resume-guide.html
-- 📄 firebase-service.js
-- 📄 fix.py
-- 📄 googled0e700787c1c8972.html
-- 📄 index.html
-- 📄 lighthouse_report.json
-- 📄 manifest.json
-- 📄 package-lock.json
-- 📄 package.json
-- 📄 patch.py
-- 📄 privacy.html
-- 📄 README.md
-- 📂 scratch/
+    - 📄 chronological-vs-functional-resume.html
 ... (additional files omitted for brevity)
 ```
 
 ### Project Documentation (README):
-# ZenResume 🌿
-> **Peaceful, Premium, and 100% ATS-Compliant Resume Builder**
+<div align="center">
+ <h1> ZenResume (https://www.zenresume.online)</h1>
+ <p><strong>The #1 Free, Local-First, ATS-Friendly Resume Builder with Zero Paywalls &amp; Zero Watermarks</strong></p>
+ 
+ [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+ [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](http://makeapullrequest.com)
+ 
+ <p>
+ <a href="https://www.zenresume.online/"><strong> Launch ZenResume App</strong></a> ·
+ <a href="https://www.zenresume.online/role/"><strong>63 Role Templates</strong></a> ·
+ <a href="https://www.zenresume.online/campus.html"><strong>Campus Placement Suite</strong></a> ·
+ <a href="https://ai-job-search-agent-chi.vercel.app/"><strong>ZenScout AI</strong></a>
+ </p>
+</div>
 
-🚀 **Live Website:** [https://resume-builder-swart-sigma-93.vercel.app/](https://resume-builder-swart-sigma-93.vercel.app/)
+<br />
 
-ZenResume is an elegant, client-side web application designed to help professionals build highly-approved, ATS-friendly resumes with a soothing user experience. Crafted with a beautiful **Sage & Slate HSL design palette**, ZenResume provides an interactive workspace, robust data management, and dynamic template engines.
+## Why ZenResume Exists (The Problem With Zety, Novoresume & Canva)
+90% of online resume builders use deceptive dark patterns:
+1. **The Download Paywall Trap:** Platforms like Zety, Novoresume, and Resume.io let you type your entire resume for an hour, only to demand a $15–$25 subscription or place an ugly watermark when you click "Download PDF".
+2. **Parser-Breaking Multi-Column Grids:** Canva and design tools use multi-column graphical canvases that enterprise ATS software (Workday, Taleo, Greenhouse, Lever) completely fail to parse.
+3. **Data Harvesting & Privacy Violations:** They force you to create accounts and sell your personal resume data to recruiters.
+
+## The Solution: ZenResume
+ZenResume is an open-source, local-first, privacy-respecting career tool developed by **Aneevarp Solutions**:
+* **100% Free Forever ($0.00):** No hidden paywalls, no watermark tricks, no subscriptions.
+* **Zero Account Sign-ups:** Open the website and start building immediately.
+* **Local-First Browser Storage:** All your data remains in your browser's IndexedDB. Zero remote tracking databases.
+* **Pure Vector PDF Engine:** Compiles sharp, selectable-text ATS PDFs (tested across Workday & Taleo).
+* **63 Role-Specific Templates:** Pre-populated with quantified bullet benchmarks for Software Engineers, Data Scientists, Accountants, Managers, and Freshers.
+* **1-Click Portable JSON Backup:** Full `.zenresume` data export and import for 0% vendor lock-in.
+
+## Features
+
+- **Real-Time Live Preview:** See exactly what your resume looks like as you type, using a side-by-side CSS Grid layout.
+- **Native PDF Engine:** Uses a highly optimized DOM-to-PDF engine (`html2pdf.js`) to generate crystal clear, unclipped A4 and US Letter documents.
+- **Responsive Workspace:** Seamlessly transitions to a tabbed experience on mobile devices.
+- **Local Storage:** Safely caches your progress in your browser's local storage so you don't lose work if you accidentally close the tab.
+
+## ️ Tech Stack
+
+ZenResume was built with a focus on simplicity, speed, and zero dependencies:
+* **HTML5** (Semantic structure)
+* **Vanilla CSS3** (CSS Grid, Flexbox, CSS Variables)
+* **Vanilla JavaScript** (No heavy frameworks like React or Vue required)
+* **html2pdf.js** (Client-side PDF generation)
+
+## Running Locally
+
+To run ZenResume on your local machine, you don't need `npm` or `Node.js`. It's a completely static site!
+
+1. Clone the repository:
+ ```bash
+ git clone https://github.com/jagadeesvarrao-design/resume-builder.git
+ ```
+2. Open the directory:
+ ```bash
+ cd resume-builder
+ ```
+3. Open `index.html` in your favorite browser, or serve it using a local server (e.g., VSCode Live Server).
+
+## Security & Privacy
+
+Since ZenResume is a client-side application, we prioritize local-first data privacy:
+* **API Key Safety:** If you configure a custom Gemini API key, it is stored locally in your browser's `localStorage` and never transmitted to our servers.
+* **Credential Rotation:** If you fork this project and deploy it publicly, rotate all default API keys and Firebase configurations, and scrub any previously hardcoded keys from your git history.
+
+## Contributing
+
+We welcome contributions from the community! Whether it's adding a new ATS-compliant template, improving the CSS, or fixing a bug, your help is appreciated.
+
+1. Fork the Project
+2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the Branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+## License
+
+Distributed under the MIT License. See `LICENSE` for more information.
 
 ---
-
-## ✨ Features
-
-### 1. 🤖 Gemini AI Magic Import (PDF / Text)
-Instantly bootstrap your resume. Users can upload an existing PDF resume or paste raw text. The integrated Gemini AI parses the content and automatically populates all form fields in one click.
-
-### 2. 🗃️ Complete Data Preservation (Auto-Save)
-Never lose your work again. ZenResume reactively captures every keystroke, dynamic list addition, and section removal, instantly saving your state to local browser cache. Returning users are automatically restored exactly where they left off.
-
-### 3. 📂 Local Backups (Import / Export JSON)
-Take full ownership of your data.
-*   **Backup**: Export your resume configuration as a `.json` backup file.
-*   **Restore**: Re-upload your backup file to dynamically reconstruct your fields and rebuild repeating timeline sections instantly.
-
-### 4. 🔀 Layout Hot-Swapping (Zero Data Loss)
-Toggle between different elegant templates (*Minimalist Classic, Serene Modern, Technical Grid, Bold Executive, Academic Scholar, Minimalist Sans, Structured Linear*) instantly using the inline selector dropdown in the preview panel. Switching templates changes styling only—your active edits remain perfectly intact.
-
-### 5. 📱 100% Seamless Responsiveness
-Features a high-fidelity mobile tabbed navigation layout. On mobile and tablet devices, users can cleanly toggle between **Edit Details** (wizard form) and **Live Preview** (document preview), completely preventing screen overlap, scrolling exhaustion, and scaling clipping.
-
-### 6. 🛡️ Secure API Key Obfuscation
-Enforces client-side security using XOR obfuscation to prevent raw API keys from being scraped directly from the source code, securing the Gemini API client connection.
-
-### 7. 💌 Sleek Support & Feedback Form
-Includes a modern, glassmorphic contact form enabling users to leave feedback, report bugs, and rate the website. Handles submissions gracefully with automated animations and features a direct `mailto:` fallback.
-
-### 8. 📈 SEO Resources Hub (Blog)
-A fully responsive, statically generated blog directory (`/blog/`) designed to drive organic search traffic from Google. Contains 5 highly-targeted articles:
-*   *How to Pass ATS Scanners in 2026*
-*   *Zero Experience? Build a Winning Fresher Resume*
-*   *How to Write a Top-Tier Developer Resume*
-*   *100+ Powerful Action Verbs to Upgrade Your Resume*
-*   *Do You Really Need a Cover Letter in 2026?*
-
----
-
-## 🛠️ Architecture & Technology Stack
-
-*   **Structure**: Semantic HTML5 (`index.html`, `/blog/index.html`)
-*   **Styling**: Vanilla CSS3 (`styles.css`) using CSS variables, custom media queries, and high-fidelity print overrides.
-*   **Logic**: Vanilla ES6 JavaScript (`app.js`, `firebase-service.js`) handling workspace states, LocalStorage synchronization, responsive tabs, and API obfuscation.
-*   **Data Layout Engine**: Isolated templates module (`templates-data.js`) containing pre-populated industry profiles and rendering functions.
-
----
-
-## 🚀 Getting Started
-
-### Local Setup
-Since ZenResume is a lightweight, pure client-side application, it requires no dependencies or build tools.
-
-1.  **Clone / Download** this folder.
-2.  Open `index.html` directly in any web browser (Chrome, Firefox, Safari, Edge).
-
-### PDF Export & Print Engine
-ZenResume features native A4 vector print formatting for 100% ATS readability. We have implemented a hybrid printing mechanism:
-1.  **CSS `@page` Override:** Automatically forces Google Chrome and Microsoft Edge to hide default browser headers/footers.
-2.  **Smart Browser Guessing:** Detects Safari and Firefox users, displaying a helpful warning dialog checklist with instructions to uncheck "Headers and Footers" before printing.
-
-To export your PDF:
-1.  Navigate to the final step in the wizard or click **Download Resume** in the preview bar.
-2.  In the system print preview dialog, select **Destination: Save as PDF**.
-3.  Click **Save**.
-
----
-
-
-## Project: specialty_tea_shop_Webpage
-* **Local Path:** `C:\Users\DELL\OneDrive\Desktop\PROJECTS\specialty_tea_shop_Webpage`
-
-### Codebase Summary (Auto-Generated):
-No documentation or README file found for this project.
+*If this project helped you land an interview or save money, please consider giving it a on GitHub!*
 
 ---
 
@@ -1859,6 +2560,45 @@ No documentation or README file found for this project.
 ---
 
 
+## Project: techprep-ai
+* **Local Path:** `C:\Users\DELL\OneDrive\Desktop\PROJECTS\techprep-ai`
+
+### Codebase Directory Structure:
+```
+- 📄 .oxlintrc.json
+- 📄 index.html
+- 📄 package-lock.json
+- 📄 package.json
+- 📄 postcss.config.js
+- 📂 public/
+- 📄 README.md
+- 📂 src/
+    - 📄 App.css
+    - 📄 App.tsx
+    - 📂 assets/
+    - 📂 components/
+    - 📂 data/
+    - 📄 index.css
+    - 📄 main.tsx
+    - 📂 services/
+    - 📂 types/
+    - 📂 views/
+- 📄 tailwind.config.js
+- 📄 tsconfig.app.json
+- 📄 tsconfig.json
+- 📄 tsconfig.node.json
+- 📄 vite.config.ts
+```
+
+### Codebase Summary (Auto-Generated):
+* **App Title:** TechPrep AI - Master IT Programming, AI Mock Interviews & MNC Assessments
+* **Description:** The premier engineering platform designed for deep focus, IT placement preparation, AI technical interviews, and multi-language coding mastery.
+* **Key Dependencies:** canvas-confetti, lucide-react, react, react-dom
+// Interactive progress state
+
+---
+
+
 ## Project: text-to-sql
 * **Local Path:** `C:\Users\DELL\OneDrive\Desktop\PROJECTS\text-to-sql`
 
@@ -1870,11 +2610,13 @@ No documentation or README file found for this project.
 - 📄 database_setup_walkthrough.md
 - 📄 README.md
 - 📄 test_all.py
+- 📄 test_schema_pruner.py
 - 📄 test_website_flow.py
 - 📂 utils/
     - 📄 connection_manager.py
     - 📄 db_handler.py
     - 📄 llm_handler.py
+    - 📄 schema_pruner.py
     - 📄 visualizer.py
     - 📄 __init__.py
 - 📄 verification_walkthrough.md
@@ -1902,6 +2644,9 @@ QueryAI dynamically parses active schemas, translates human queries into optimiz
 ## ✨ Outstanding Features
 
 - 🤖 **Universal Text-to-SQL**: Auto-detects the active database dialect (MySQL, PostgreSQL, MS SQL, Oracle, SQLite) and structures the translation context accordingly.
+- 🎯 **Hybrid Adaptive Schema Engine (Up to 3,000+ Tables)**:
+  - **Standard Mode ($\le 150$ tables)**: Fast in-memory pre-fetched Vector RAG for zero-latency local caching.
+  - **Enterprise Scale Mode ($> 150$ to 3,000+ tables)**: Automatically engages **On-Demand Just-In-Time Column Fetching** to connect in $<0.05$ seconds and query columns only for the top matched tables at question time.
 - 📊 **Smart Auto-Visualization**: Intelligently inspects query result sets to choose, build, and style Plotly graphs (Bar, Line, Histograms, or Frequency Count charts).
 - 📄 **Dynamic CSV Uploads**: Drag and drop multiple CSV sheets to instantly query them as virtual relational tables in-memory.
 - 🏥 **Out-of-the-Box Demo**: Instantly provisions a mock hospital database with 150 patients, 20 doctors, and 300 appointments to experience the app in 1 click.
@@ -1916,12 +2661,13 @@ QueryAI dynamically parses active schemas, translates human queries into optimiz
 ```mermaid
 graph TD
     User([User English Question]) --> UI[Streamlit Frontend]
-    UI --> LLM[utils/llm_handler.py]
-    LLM -->|Prompt Injection| Gemini[Google Gemini API]
+    UI --> Pruner[utils/schema_pruner.py (Schema RAG)]
+    DbConn[(Target Database)] -->|Reflect Schema 150+ Tables| Pruner
+    Pruner -->|Vector Cosine Lookup & Pruning| PrunedSchema[Top-K Relevant Table Schemas]
     
-    %% Context feeding
-    Schema[Schema Extractor] -.->|Inject Schema Context| Gemini
-    DbConn[(Target Database)] -->|Reflect Schema| Schema
+    PrunedSchema --> LLM[utils/llm_handler.py]
+    User -.-> LLM
+    LLM -->|Prompt Injection| Gemini[Google Gemini API]
     
     Gemini -->|Returns Raw SQL| LLM
     LLM -->|Clean SQL| UI
@@ -2101,30 +2847,5 @@ Click **GESTURES OFF** (or press `G`) and allow camera access, then:
 ## License
 
 MIT
-
----
-
-
-## Project: using_the_above_inputs_create_a_web_page_using_the_above_inputs_Webpage
-* **Local Path:** `C:\Users\DELL\OneDrive\Desktop\PROJECTS\using_the_above_inputs_create_a_web_page_using_the_above_inputs_Webpage`
-
-### Codebase Directory Structure:
-```
-- 📄 index.html
-```
-
-### Codebase Summary (Auto-Generated):
-No documentation found. Main entry file `index.html` detected with codebase starting as:
-```
-<!DOCTYPE html>
-<html>
-<head>
-    <title>USING THE ABOVE INPUTS CREATE A WEB PAGE USING THE ABOVE INPUTS - JARVIS ARCHIVE</title>
-    <style>
-        body { background: #050505; color: #00f3ff; font-family: 'Courier New', Courier, monospace; text-align: center; margin-top: 50px; }
-        h1 { font-size: 3em; text-shadow: 0 0 10px #00f3ff; }
-        p { font-size: 1.2em; color: #00f3ff; max-width: 600px; margin: 20px auto; opacity: 0.85; }
-        .container { border: 1px solid #00f3ff; padding:
-```
 
 ---

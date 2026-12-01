@@ -30,7 +30,7 @@ The Gemini 3.5 Flash engine achieves state-of-the-art results on standard AI per
 
 ## 2. Retrieval-Augmented Generation (RAG) System
 
-To ground the clone in Jagadeesh's actual education, resume, and 24 local projects without hallucinations, it employs a custom-built local RAG pipeline.
+To ground the clone in Jagadeesh's actual education, resume, and 25 local projects without hallucinations, it employs a custom-built local RAG pipeline.
 
 ### 🛰️ Vector Embeddings
 * **Embedding Model:** `models/gemini-embedding-2`
