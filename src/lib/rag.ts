@@ -87,16 +87,6 @@ export function chunkMarkdown(filename: string, text: string): KnowledgeChunk[] 
   return chunks;
 }
 
-// Custom flush helper since TypeScript needs standard syntax
-function getCleanChunk(filename: string, header: string, content: string, index: number): KnowledgeChunk {
-  return {
-    id: `${filename}-${index}`,
-    source: filename,
-    header: header,
-    content: content
-  };
-}
-
 // Main ingestion function to load files and cache embeddings
 export async function ingestKnowledge(): Promise<{ status: string; count: number }> {
   if (!fs.existsSync(KNOWLEDGE_DIR)) {
@@ -104,7 +94,7 @@ export async function ingestKnowledge(): Promise<{ status: string; count: number
   }
 
   const files = fs.readdirSync(KNOWLEDGE_DIR).filter(file => file.endsWith('.md'));
-  let allChunks: KnowledgeChunk[] = [];
+  const allChunks: KnowledgeChunk[] = [];
   let chunkIndex = 0;
 
   for (const file of files) {
@@ -189,36 +179,122 @@ function cosineSimilarity(vecA: number[], vecB: number[]): number {
   return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
-// Retrieval function to search local database
-export async function queryKnowledge(query: string, limit = 4): Promise<KnowledgeChunk[]> {
-  if (!fs.existsSync(EMBEDDINGS_CACHE_FILE)) {
-    // Attempt auto-ingestion if cache is missing
-    console.log("Embeddings cache missing. Ingesting database now...");
-    await ingestKnowledge();
-  }
+// Module-level cache to avoid re-reading and parsing embeddings.json on every request
+let cachedValidChunks: Array<KnowledgeChunk & { projectTag?: string }> | null = null;
+
+const PROJECT_ALIASES: Array<{ keywords: string[]; project: string }> = [
+  { keywords: ['converta', 'file-converter', 'document-converter', 'wasm converter'], project: 'document-converter' },
+  { keywords: ['zenresume', 'resume-builder', 'resume builder'], project: 'resume-builder' },
+  { keywords: ['queryai', 'text-to-sql', 'text to sql', 'sql'], project: 'text-to-sql' },
+  { keywords: ['promptlabs', 'prompt labs', 'prompt-lab', 'prompt lab'], project: 'prompt-lab' },
+  { keywords: ['passport', 'swaraj', 'hckerton', 'passport-seva'], project: 'passport-seva-ai' },
+  { keywords: ['omnigraph', 'website-builder', 'dag'], project: 'omnigraph_agent_os' },
+  { keywords: ['aneevarp', 'aneevarpsolutions', 'holding'], project: 'aneevarp-solutions-backend' },
+  { keywords: ['aspect', 'aspect-change', 'aspect ratio', 'resizer'], project: 'aspect-change' },
+  { keywords: ['fontivo', 'font', 'png asset'], project: 'fontivo' },
+  { keywords: ['techprep', 'techprep-ai', 'pyodide', 'mock interview'], project: 'techprep-ai' },
+  { keywords: ['delivery', 'delivery_app', 'snitch', 'offtake', 'logistics'], project: 'delivery_app' },
+  { keywords: ['job search', 'job-search-agent', 'kanban'], project: 'job-search-agent' },
+  { keywords: ['pdf chatbot', 'pdf-chatbot', 'visual citation', 'fitz', 'pymupdf'], project: 'pdf-chatbot' },
+  { keywords: ['crm', 'sales', 'ai-sales-agent', 'hubspot'], project: 'ai-sales-agent' },
+  { keywords: ['multi_agent_factory', 'multi-agent', 'crewai', 'workforce'], project: 'multi_agent_factory' },
+  { keywords: ['jarvis', 'voice assistant'], project: 'jarvis' },
+  { keywords: ['roadmap', 'learning-website', 'ai-engineer-roadmap'], project: 'ai-engineer-roadmap' },
+  { keywords: ['freelance', 'freelancer-portfolio'], project: 'freelance-portfolio' },
+  { keywords: ['coffee', 'coffee_roastery'], project: 'coffee_roastery_test' },
+  { keywords: ['glow', 'finger', 'glow-finger-draw'], project: 'glow-finger-draw' },
+  { keywords: ['trend', 'tech-trend-scout'], project: 'tech-trend-scout' },
+  { keywords: ['ultron', 'sagar'], project: 'ultron-by-sagar-builds' },
+  { keywords: ['ai clone', 'digital twin', 'my-ai-clone', 'personal-ai-clone', 'rag'], project: 'my_ai_clone_project' }
+];
+
+function loadCachedChunks(): Array<KnowledgeChunk & { projectTag?: string }> {
+  if (cachedValidChunks) return cachedValidChunks;
 
   const cachedData = fs.readFileSync(EMBEDDINGS_CACHE_FILE, 'utf-8');
   const chunks: KnowledgeChunk[] = JSON.parse(cachedData);
+  let currentProject = '';
 
-  // Filter out chunks without valid embeddings
-  const validChunks = chunks.filter(c => c.embedding && Array.isArray(c.embedding));
+  cachedValidChunks = chunks
+    .filter(c => c.embedding && Array.isArray(c.embedding))
+    .map(c => {
+      if (c.source === 'projects_deep_dive.md') {
+        const match = c.content.match(/^## Project:\s*(.+)$/m);
+        if (match) {
+          currentProject = match[1].trim().toLowerCase();
+        }
+        return { ...c, projectTag: currentProject };
+      }
+      if (c.source === 'my_ai_clone_project.md') {
+        return { ...c, projectTag: 'my_ai_clone_project' };
+      }
+      return { ...c };
+    });
+
+  return cachedValidChunks;
+}
+
+// Retrieval function to search local database using hybrid semantic + project-entity scoring
+export async function queryKnowledge(query: string, limit = 8): Promise<KnowledgeChunk[]> {
+  if (!fs.existsSync(EMBEDDINGS_CACHE_FILE)) {
+    console.log("Embeddings cache missing. Ingesting database now...");
+    await ingestKnowledge();
+    cachedValidChunks = null;
+  }
+
+  const validChunks = loadCachedChunks();
   if (validChunks.length === 0) {
     return [];
   }
 
-  // Generate embedding for query
   const queryEmbed = await getEmbedding(query);
+  const qLower = query.toLowerCase();
+  const queryTokens = Array.from(
+    new Set(
+      qLower
+        .replace(/[^a-z0-9_-]+/g, ' ')
+        .split(/\s+/)
+        .filter(t => t.length >= 3 && !['the', 'and', 'for', 'with', 'that', 'this', 'what', 'how', 'your', 'you', 'are', 'about', 'tell', 'explain', 'project', 'projects'].includes(t))
+    )
+  );
 
-  // Compute similarity
+  const matchedProjects = new Set<string>();
+  for (const alias of PROJECT_ALIASES) {
+    if (alias.keywords.some(kw => qLower.includes(kw))) {
+      matchedProjects.add(alias.project);
+    }
+  }
+
+  const wantsLinksOrOverview = /\b(link|links|live|demo|url|github|repo|all projects|list|how many|portfolio)\b/i.test(qLower);
+
   const rankedChunks = validChunks.map(chunk => {
     const similarity = cosineSimilarity(queryEmbed, chunk.embedding!);
+    let boost = 0;
+
+    // Project tag boost ensures sub-chunks (tech stack, directory tree, features) surface together
+    if (chunk.projectTag && matchedProjects.has(chunk.projectTag)) {
+      boost += 0.22;
+    }
+
+    // Keyword overlap boost in header + content
+    const searchable = `${chunk.header} ${chunk.content}`.toLowerCase();
+    let tokenHits = 0;
+    for (const token of queryTokens) {
+      if (searchable.includes(token)) tokenHits++;
+    }
+    boost += Math.min(tokenHits * 0.035, 0.14);
+
+    // Ensure link table / projects overview surfaces when links or project lists are requested
+    if (chunk.source === 'projects.md' && (wantsLinksOrOverview || matchedProjects.size > 0)) {
+      boost += chunk.header.includes('Quick Reference') ? 0.16 : 0.08;
+    }
+
     return {
       chunk,
-      similarity
+      score: similarity + boost
     };
   });
 
-  // Sort descending and slice
-  rankedChunks.sort((a, b) => b.similarity - a.similarity);
+  rankedChunks.sort((a, b) => b.score - a.score);
   return rankedChunks.slice(0, limit).map(item => item.chunk);
 }
